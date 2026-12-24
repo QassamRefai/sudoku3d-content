@@ -30,12 +30,12 @@
     "sha256": "d497e62c297b862b7a5e75686ae309a01b3c2726aae0e13a98df96d953b08e29"
    },
    "file": {
-    "path": "packs/x_blueprince-460ac45c61.zip",
-    "size": 194136,
-    "sha256": "460ac45c6113b49ac2dfe4322ed78e6bed4aaa2acb8800c1b8efe39c5767bf82"
+    "path": "packs/x_blueprince-70a452de41.zip",
+    "size": 195121,
+    "sha256": "70a452de415bb8ef0b54beb28c08a9b5bad929bb3114bea5ec1092764a0bea11"
    },
    "auto": true,
-   "src": "rig4-78616d514efe0342d0f82052af4576e1db61de51c9bd1f34be4f4c937d93b65398cbb0e0",
+   "src": "rig9-78616d514efe0342d0f82052af4576e1db61de51c9bd1f34be4f4c937d93b65398cbb0e0",
    "earn": [
     {
      "world": 5,
@@ -46,6 +46,54 @@
      "streak": 60,
      "perfect": 50,
      "hours": 10
+    }
+   ]
+  },
+  {
+   "id": "x_desertqueen",
+   "kind": "anim",
+   "name": {
+    "en": "Desert Queen",
+    "ar": "ملكة الصحراء",
+    "es": "Reina del desierto",
+    "fr": "Reine du désert",
+    "de": "Wüstenkönigin",
+    "pt": "Rainha do deserto",
+    "it": "Regina del deserto",
+    "ru": "Королева пустыни",
+    "tr": "Çöl Kraliçesi",
+    "id": "Ratu Gurun",
+    "zh": "沙漠女王",
+    "ja": "砂漠の女王",
+    "ko": "사막의 여왕",
+    "hi": "रेगिस्तान की रानी"
+   },
+   "price": 2200,
+   "items": [
+    "x_desertqueen"
+   ],
+   "cover": {
+    "path": "covers/x_desertqueen-e245e95e5e.webp",
+    "size": 15434,
+    "sha256": "e245e95e5e25126d3f7aaced9fc1e5ebef1c32a6657fb6cb4faca4302debf79b"
+   },
+   "file": {
+    "path": "packs/x_desertqueen-439676a539.zip",
+    "size": 258664,
+    "sha256": "439676a5396fc5333e01393cda3fe66b9a31c5210648d83c26f627908902ebcb"
+   },
+   "auto": true,
+   "src": "rig9-3035390ea7a7191be16d867f56907d721fff699752334ace963cc2dd401843ed98cbb0e0",
+   "earn": [
+    {
+     "world": 7,
+     "stars": 680,
+     "hours": 20
+    },
+    {
+     "streak": 120,
+     "perfect": 100,
+     "hours": 20
     }
    ]
   },
@@ -78,12 +126,12 @@
     "sha256": "5c348c62d6aee593f9b775764f793d2a6b223901c5bc96ae4ecbd2b59df4cd72"
    },
    "file": {
-    "path": "packs/x_stargazer-504bbcd5a4.zip",
-    "size": 262127,
-    "sha256": "504bbcd5a4ce6c821a1b9758c8342ec080331c855cf3a13b7ec2c1796063a85c"
+    "path": "packs/x_stargazer-045c10a9fd.zip",
+    "size": 262152,
+    "sha256": "045c10a9fd2b0f9e7d6dfd559664e9292976483e4ab4c3d7b4bb8d7c3ab95108"
    },
    "auto": true,
-   "src": "rig4-d371143ad97f4ebfd279e917aa8ba7cbb6baff05bf2d87e3f38c87dbc579c2d698cbb0e0",
+   "src": "rig9-d371143ad97f4ebfd279e917aa8ba7cbb6baff05bf2d87e3f38c87dbc579c2d698cbb0e0",
    "earn": [
     {
      "world": 6,

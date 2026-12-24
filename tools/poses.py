@@ -4,6 +4,7 @@ base, half (eyelids), closed, left (glance), smile, wide.
 The character is cut out from the gold ring and the sky, and the eyes and the smile
 become small patches, so the game can move the whole head and mix the expressions
 freely (scripts/ui/avatar_pic.gd) instead of repeating a short film.
+Four more poses are optional: right and up (glances), surprise and laugh.
 Everything is found by comparing the poses; no coordinates are needed.
 
 sheet: [character 512][back 512][eye patches]
@@ -13,6 +14,7 @@ import cv2
 import numpy as np
 
 NAMES = ["base", "half", "closed", "left", "smile", "wide"]
+MORE = ["right", "up", "surprise", "laugh"]
 S = 512
 FILL = 500 / 512     # the ring's diameter in the picture
 LID, LOOK, GRIN = 7, 5, 9   # steps from the base to each expression
@@ -62,34 +64,71 @@ def tidy(im, x, y, R):
             _, M = cv2.findTransformECC(gray(base), gray(p), M, cv2.MOTION_AFFINE, (3, 200, 1e-7), around * 255, 5)
         al[n] = cv2.warpAffine(p, M, (w, h), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE).clip(0, 255)
         d[n] = cv2.GaussianBlur(np.abs(al[n] - base).max(2), (0, 0), R * .014)
-    if np.median(np.stack([d[n][around > 0] for n in NAMES[1:]])) < 5:
+    if np.median(np.stack([d[n][around > 0] for n in NAMES[1:]])) < 5 and not any(n in im for n in MORE):
         return None
-    # what changes in the blinks but not in the smile is an eye, and the other way round
-    eyes = np.minimum(d["half"], d["closed"]) - d["smile"]
-    mouth = d["wide"] - np.maximum(np.maximum(d["half"], d["closed"]), d["left"])
+    # what changes only with the smile is the mouth; the eyes are a level pair above it
+    still_ = np.maximum(np.maximum(d["half"], d["closed"]), d["left"])
     centre = (((gx - x) / (R * .5)) ** 2 + ((gy - y + R * .1) / (R * .6)) ** 2 < 1)
 
     def blobs(m, k):
         n, lab, st, c = cv2.connectedComponentsWithStats(((m > max(18, m[centre].max() * .35)) & centre).astype(np.uint8))
         return sorted(([*st[i][:4], *c[i], st[i][4]] for i in range(1, n)), key=lambda b: -b[6])[:k]
-    e, m = blobs(eyes, 2), blobs(mouth, 1)
-    if len(e) < 2 or not m or abs(e[0][5] - e[1][5]) > R * .15:
+    m = blobs(d["wide"] - still_, 1)
+    e = [b for b in blobs(d["closed"] * (d["half"] > 6), 14) if m and b[5] < m[0][1]]
+    pairs = [(min(a[6], b[6]), a, b) for k, a in enumerate(e) for b in e[k + 1:]
+             if abs(a[5] - b[5]) < R * .11 and R * .2 < abs(a[4] - b[4]) < R * .55
+             and min(a[4], b[4]) < m[0][4] < max(a[4], b[4]) + R * .05]
+    if not pairs:
         raise SystemExit("could not find the eyes and the mouth: are the poses named correctly?")
-    gap = abs(e[0][4] - e[1][4])
-    em, mm = np.zeros((h, w), np.uint8), np.zeros((h, w), np.uint8)
+    e = sorted(max(pairs)[1:], key=lambda b: b[4])
+    gap = e[1][4] - e[0][4]
+    em, bm = np.zeros((h, w), np.uint8), np.zeros((h, w), np.uint8)
     for b in e:
-        cv2.ellipse(em, (int(b[4]), int(b[5] + gap * .01)), (int(gap * .33), int(gap * .18)), 0, 0, 360, 255, -1)
-    bx, by, bw, bh = m[0][:4]
-    cv2.ellipse(mm, (int(bx + bw / 2), int(by + bh * .55)), (int(bw * .68), int(max(bh * .85, bw * .42))), 0, 0, 360, 255, -1)
+        cv2.ellipse(em, (int(b[4]), int(b[5] + gap * .01)), (int(gap * .36), int(gap * .18)), 0, 0, 360, 255, -1)
+        cv2.ellipse(bm, (int(b[4]), int(b[5] - gap * .17)), (int(gap * .41), int(gap * .42)), 0, 0, 360, 255, -1)
+    # a laugh also lifts the nose: slide each mouth so that its nose meets the base's nose
+    nx, ny0, ny1 = m[0][0] + m[0][2] / 2, (e[0][5] + e[1][5]) / 2 + gap * .3, m[0][1] + m[0][3] * .1
+    X0, X1, Y0, Y1 = int(nx - gap * .33), int(nx + gap * .33), int(ny0), int(ny1)
+    mouths = {}
+    g8 = lambda p: cv2.GaussianBlur(cv2.cvtColor(p.astype(np.uint8), cv2.COLOR_RGB2GRAY), (0, 0), 1.2)
+    for n in [n for n in ("smile", "wide", "surprise", "laugh") if n in im]:
+        t = int(gap * .14)
+        hit = cv2.minMaxLoc(cv2.matchTemplate(g8(al[n])[Y0 - t:Y1 + t, X0 - t:X1 + t], g8(base)[Y0:Y1, X0:X1], cv2.TM_CCOEFF_NORMED))
+        dx, dy = (t - hit[3][0], t - hit[3][1]) if hit[1] > .6 else (0, 0)
+        mouths[n] = cv2.warpAffine(al[n], np.float32([[1, 0, dx], [0, 1, dy]]), (w, h), borderMode=cv2.BORDER_REPLICATE)
+        d[n] = cv2.GaussianBlur(np.abs(mouths[n] - base).max(2), (0, 0), R * .014)
+
+    # the brows and the skin between them, so nothing of the old brow is left behind
+    cv2.ellipse(bm, (int((e[0][4] + e[1][4]) / 2), int((e[0][5] + e[1][5]) / 2 - gap * .27)), (int(gap * .5), int(gap * .27)),
+                float(np.degrees(np.arctan2(e[1][5] - e[0][5], gap))), 0, 360, 255, -1)
+
+    def lips(n):
+        near = [b for b in blobs(d[n] - still_, 8) if abs(b[4] - m[0][4]) < m[0][2] * .6 and m[0][1] - m[0][3] < b[5] < m[0][1] + m[0][3] * 2.2]
+        near = near or m
+        near = [b for b in near if b[6] > near[0][6] * .06]       # lips, teeth and chin may be separate
+        bx, by = min(b[0] for b in near), min(b[1] for b in near)
+        bw, bh = max(b[0] + b[2] for b in near) - bx, max(b[1] + b[3] for b in near) - by
+        if n == "laugh":                                          # wide open: down to the chin
+            bx, by, bw, bh = m[0][:4]
+            by, bh, bw, bx = by - bh * .1, max(bh * 1.15, bw * .5) + gap * .16, bw * .98, bx - bw * .02
+        k = np.zeros((h, w), np.uint8)
+        cv2.ellipse(k, (int(bx + bw / 2), int(by + bh * .55)), (int(bw * .68), int(max(bh * .85, bw * .42))), 0, 0, 360, 255, -1)
+        k[:int(m[0][1] - m[0][3] * .22)] = 0      # never over the nose
+        return k
+    mm = lips("wide")
+    use = {"half": [em], "closed": [em], "left": [em], "right": [em], "up": [bm], "smile": [mm], "wide": [mm]}
+    if "surprise" in im:
+        use["surprise"] = [bm, mm | lips("surprise")]
+    if "laugh" in im:
+        use["laugh"] = [em, mm | lips("laugh")]
     out = {"base": base}
-    for n in NAMES[1:]:
-        k = mm if n in ("smile", "wide") else em
-        q = base.astype(np.uint8)
+    for n, k, eyes_ in [(n, k, k is em or k is bm) for n in list(im)[1:] for k in use[n]]:
+        q = out.get(n, base).astype(np.uint8)
         comps = cv2.connectedComponentsWithStats(k)
         for i in range(1, comps[0]):
             one = (comps[1] == i).astype(np.uint8) * 255
             X, Y, W_, H_ = comps[2][i][:4]
-            if k is em:
+            if eyes_:
                 # lids: only the skin tone around the eye is matched (a full blend makes them glow)
                 g = int(gap * .06)
                 edge = (cv2.dilate(one, np.ones((g, g))) > 0) & (cv2.erode(one, np.ones((g, g))) == 0)
@@ -97,16 +136,20 @@ def tidy(im, x, y, R):
                 tone = np.median((base - al[n])[edge], 0) if edge.sum() > 50 else 0
                 q[one > 0] = (al[n] + tone)[one > 0].clip(0, 255)
                 continue
-            q = cv2.seamlessClone(al[n].astype(np.uint8), q, one, (int(X + W_ // 2), int(Y + H_ // 2)), cv2.NORMAL_CLONE)
+            q = cv2.seamlessClone(mouths[n].astype(np.uint8), q, one, (int(X + W_ // 2), int(Y + H_ // 2)), cv2.NORMAL_CLONE)
         out[n] = q.astype(np.float32)
     soft = lambda k, g: cv2.GaussianBlur(cv2.erode(k, np.ones((int(g), int(g)))).astype(np.float32) / 255, (0, 0), g / 3)
-    return out, soft(em, gap * .05), soft(mm, gap * .08)
+    eye = {n: soft(use[n][0], gap * .05) for n in use if n not in ("smile", "wide")}
+    face = {n: soft(use[n][-1], gap * .08) for n in use if n in ("smile", "wide", "surprise", "laugh")}
+    return out, eye, face
 
 
 def load(folder):
     im = {}
-    for n in NAMES:
+    for n in NAMES + MORE:
         f = [x for x in os.listdir(folder) if os.path.splitext(x)[0].lower() == n]
+        if not f and n in MORE:
+            continue
         if not f:
             raise SystemExit("%s: missing the '%s' picture" % (folder, n))
         im[n] = cv2.imread(os.path.join(folder, f[0]))[..., ::-1].astype(np.float32)
@@ -136,7 +179,7 @@ def load(folder):
         spill = cv2.GaussianBlur(1 - key, (0, 0), 2) > .02     # only at the rim: green eyes stay green
         p[..., 1] = np.where(spill, np.minimum(p[..., 1], np.maximum(p[..., 0], p[..., 2])), p[..., 1])
         out[n] = warp(p)
-    return out, alpha, r_out, [warp(m) for m in masks] if masks else None
+    return out, alpha, r_out, [{n: warp(m) for n, m in k.items()} for k in masks] if masks else None
 
 
 def region(a, b, grow):
@@ -226,8 +269,9 @@ def rig(folder):
     gx, gy = np.meshgrid(np.arange(S, dtype=np.float32), np.arange(S, dtype=np.float32))
     back, fa, solid, rin, ycut = cut_out(base, alpha, R)
     if masks:
-        eye, face = masks
-        face = face * (1 - eye)
+        eyes, faces = masks
+        eye = eyes["closed"]
+        faces = {n: f * (1 - np.maximum(eye, eyes.get(n, eye))) for n, f in faces.items()}
     else:
         eye = np.maximum(region(P["closed"], base, 11), region(P["left"], base, 11))
         # only the eyes: the brows belong to the smile. The glance changes nothing but the irises
@@ -237,6 +281,7 @@ def rig(folder):
         mid = np.polyval(np.polyfit(ix, iy, 1), gx) if len(ix) > 30 else np.full_like(gx, iy.mean())
         eye = (eye * ease(-gap * .36, -gap * .24, gy - mid) * (1 - ease(gap * .30, gap * .42, gy - mid))).astype(np.float32)
         face = region(P["wide"], base, 17) * (1 - eye)
+        eyes, faces = {n: eye for n in ("half", "closed", "left")}, {n: face for n in ("smile", "wide")}
     ys, xs = np.where(eye > .6)
     ex, ey, ew = (xs.min() + xs.max()) / 2, ys.mean(), xs.max() - xs.min()
     gray = lambda p: cv2.cvtColor(p.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
@@ -251,17 +296,37 @@ def rig(folder):
         B = cv2.remap(P[b], gx + ab[..., 0] * (1 - k), gy + ab[..., 1] * (1 - k), cv2.INTER_LINEAR)
         return A * (1 - k) + B * k
 
-    lids = [morph("base", "half", (i + 1) / 3) for i in range(3)] + [morph("half", "closed", (i + 1) / 4) for i in range(4)]
-    looks = [morph("base", "left", (i + 1) / LOOK) for i in range(LOOK)]
-    grins = [morph("base", "smile", (i + 1) / 3) for i in range(3)] + [morph("smile", "wide", (i + 1) / 6) for i in range(6)]
+    steps = lambda a, b, n: [morph(a, b, (i + 1) / n) for i in range(n)]
+    eye_p, face_p, eye_seq, face_seq = [], [], {}, {}
+
+    def add(name, patches, mask, seq, store):
+        seq[name] = [len(store), len(patches)]
+        store += [(p, mask) for p in patches]
+    add("lid", steps("base", "half", 3) + steps("half", "closed", 4), eyes["closed"], eye_seq, eye_p)
+    add("left", steps("base", "left", LOOK), eyes["left"], eye_seq, eye_p)
+    add("grin", steps("base", "smile", 3) + steps("smile", "wide", 6), faces["wide"], face_seq, face_p)
+    if "right" in P:
+        add("right", steps("base", "right", LOOK), eyes["right"], eye_seq, eye_p)
+    if "up" in P:
+        add("up", steps("base", "up", LOOK), eyes["up"], eye_seq, eye_p)
+    if "surprise" in P:
+        k = steps("base", "surprise", LOOK)
+        add("surprise", k, eyes["surprise"], eye_seq, eye_p)
+        add("surprise", k, faces["surprise"], face_seq, face_p)
+    if "laugh" in P:
+        k = steps("base", "laugh", LOOK)
+        add("laugh", k, eyes["laugh"], eye_seq, eye_p)
+        add("laugh", steps("wide", "laugh", LOOK), faces["laugh"], face_seq, face_p)
 
     def box(m):
         y, x = np.where(m > .01)
         return [int(x.min()) - 2, int(y.min()) - 2, int(x.max()) + 3 - int(x.min()) + 2, int(y.max()) + 3 - int(y.min()) + 2]
-    eb, fb = box(eye), box(face)
-    width = max(1536, GRIN * fb[2]) if GRIN * fb[2] <= 1800 else 1536
+    eb, fb = box(np.max([m for _, m in eye_p], 0)), box(np.max([m for _, m in face_p], 0))
+    width = max(1536, GRIN * fb[2]) if len(face_p) == GRIN and GRIN * fb[2] <= 1800 else 1536
+    if len(eye_p) > LID + LOOK:
+        width = 2048
     fcols = width // fb[2]
-    frows = -(-GRIN // fcols)
+    frows = -(-len(face_p) // fcols)
     H = S + frows * fb[3]
     sheet = np.zeros((H, width, 4), np.uint8)
 
@@ -271,16 +336,16 @@ def rig(folder):
         sheet[y:y + h, x:x + w, 3] = (a * 255).clip(0, 255)
     put(0, 0, base, fa)
     put(S, 0, back, np.clip(R + .5 - np.hypot(gx - (S - 1) / 2, gy - (S - 1) / 2), 0, 1))
-    ecols = 512 // eb[2]
-    if -(-(LID + LOOK) // ecols) * eb[3] > S:
+    ecols = (width - 2 * S) // eb[2]
+    if -(-len(eye_p) // ecols) * eb[3] > S:
         raise SystemExit("%s: the eyes change too large an area" % folder)
     sl = lambda p, b: p[b[1]:b[1] + b[3], b[0]:b[0] + b[2]]
-    for i, p in enumerate(lids + looks):
+    for i, (p, eye) in enumerate(eye_p):
         put(1024 + i % ecols * eb[2], i // ecols * eb[3], sl(p, eb), sl(eye, eb))
-    for i, p in enumerate(grins):
+    for i, (p, face) in enumerate(face_p):
         put(i % fcols * fb[2], S + i // fcols * fb[3], sl(p, fb), sl(face, fb))
     still = np.dstack([base.clip(0, 255), alpha * 255]).astype(np.uint8)
     data = {"size": S, "sheet": [width, H], "eye": eb, "eye_cols": ecols, "face": fb, "face_cols": fcols,
-            "lid": LID, "look": LOOK, "grin": GRIN, "ring": round(rin, 1), "over": ycut,
+            "lid": LID, "look": LOOK, "grin": GRIN, "eye_seq": eye_seq, "face_seq": face_seq, "ring": round(rin, 1), "over": ycut,
             "eyes": [round(float(ex), 1), round(float(ey), 1), int(ew)]}
     return sheet, still, data

@@ -1,0 +1,32 @@
+{
+  "id": "desertqueen",
+  "name": {
+    "en": "Desert Queen",
+    "ar": "ملكة الصحراء",
+    "es": "Reina del desierto",
+    "fr": "Reine du désert",
+    "de": "Wüstenkönigin",
+    "pt": "Rainha do deserto",
+    "it": "Regina del deserto",
+    "ru": "Королева пустыни",
+    "tr": "Çöl Kraliçesi",
+    "id": "Ratu Gurun",
+    "zh": "沙漠女王",
+    "ja": "砂漠の女王",
+    "ko": "사막의 여왕",
+    "hi": "रेगिस्तान की रानी"
+  },
+  "price": 2200,
+  "earn": [
+    {
+      "world": 7,
+      "stars": 680,
+      "hours": 20
+    },
+    {
+      "streak": 120,
+      "perfect": 100,
+      "hours": 20
+    }
+  ]
+}
