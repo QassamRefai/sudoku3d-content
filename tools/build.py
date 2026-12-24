@@ -252,6 +252,10 @@ def main():
             p = {"id": pid, "kind": kind, "name": name, "price": int(info.get("price", 0)), "items": items,
                  "cover": cover, "file": file, "auto": bool(info.get("auto", file["size"] <= AUTO_MAX)), "src": h}
             if info.get("earn"):
+                ways = info["earn"] if isinstance(info["earn"], list) else [info["earn"]]
+                for w in ways:   # the game has 7 worlds of 40 stages, 3 stars each
+                    if int(w.get("world", 0)) > 7 or int(w.get("stars", 0)) > 840:
+                        raise SystemExit("%s/%s: earn asks for more than the game has (7 worlds, 840 stars)" % (base, d))
                 p["earn"] = info["earn"]
             packs.append(p)
     os.makedirs(DIST, exist_ok=True)
