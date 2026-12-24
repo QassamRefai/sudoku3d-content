@@ -23,6 +23,86 @@ def ease(a, b, t):
     return (v * v * (3 - 2 * v)).astype(np.float32)
 
 
+def green_key(p):
+    return np.clip(1 - (p[..., 1] - np.maximum(p[..., 0], p[..., 2]) - 12) / 90, 0, 1)
+
+
+def find_ring(key):
+    """Centre and radii of the outer edge of the ring, ignoring hair that crosses it."""
+    cs, _ = cv2.findContours((key > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    p = max(cs, key=cv2.contourArea)[:, 0].astype(np.float64)
+    top = p[:, 1].min()
+    keep = p[:, 1] > np.percentile(p[:, 1], 35)
+    for _ in range(8):                                # x2/a2 + y2/b2 = 1, axis aligned
+        q = p[keep]
+        m, s_ = q.mean(0), q.std()
+        u, v = ((q - m) / s_).T
+        A, B, C, D = np.linalg.lstsq(np.stack([u * u, v * v, u, v], 1), np.ones(len(u)), rcond=None)[0]
+        ux, vy = -C / (2 * A), -D / (2 * B)
+        g = 1 + A * ux * ux + B * vy * vy
+        cx, cy, rx, ry = m[0] + ux * s_, m[1] + vy * s_, s_ * np.sqrt(g / A), s_ * np.sqrt(g / B)
+        off = np.abs(np.hypot((p[:, 0] - cx) / rx, (p[:, 1] - cy) / ry) - 1)
+        keep = off < .006
+    return cx + .5, cy + .5, rx + .5, ry + .5, top
+
+
+def tidy(im, x, y, R):
+    """Pictures drawn again for each pose differ a little everywhere (hair, metal, cloth).
+    Each one is lined up with the base, and only its eyes or its mouth are kept, blended
+    into the base without a seam. Returns the poses and the masks of eyes and mouth, or
+    None when the pictures already match."""
+    h, w = im["base"].shape[:2]
+    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    gray = lambda p: cv2.GaussianBlur(cv2.cvtColor(p, cv2.COLOR_RGB2GRAY) / 255, (0, 0), 2)
+    around = (((gx - x) / (R * .62)) ** 2 + ((gy - y + R * .12) / (R * .72)) ** 2 < 1).astype(np.uint8)
+    base, al, d = im["base"], {}, {}
+    for n, p in im.items():
+        M = np.eye(2, 3, dtype=np.float32)
+        if n != "base":
+            _, M = cv2.findTransformECC(gray(base), gray(p), M, cv2.MOTION_AFFINE, (3, 200, 1e-7), around * 255, 5)
+        al[n] = cv2.warpAffine(p, M, (w, h), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE).clip(0, 255)
+        d[n] = cv2.GaussianBlur(np.abs(al[n] - base).max(2), (0, 0), R * .014)
+    if np.median(np.stack([d[n][around > 0] for n in NAMES[1:]])) < 5:
+        return None
+    # what changes in the blinks but not in the smile is an eye, and the other way round
+    eyes = np.minimum(d["half"], d["closed"]) - d["smile"]
+    mouth = d["wide"] - np.maximum(np.maximum(d["half"], d["closed"]), d["left"])
+    centre = (((gx - x) / (R * .5)) ** 2 + ((gy - y + R * .1) / (R * .6)) ** 2 < 1)
+
+    def blobs(m, k):
+        n, lab, st, c = cv2.connectedComponentsWithStats(((m > max(18, m[centre].max() * .35)) & centre).astype(np.uint8))
+        return sorted(([*st[i][:4], *c[i], st[i][4]] for i in range(1, n)), key=lambda b: -b[6])[:k]
+    e, m = blobs(eyes, 2), blobs(mouth, 1)
+    if len(e) < 2 or not m or abs(e[0][5] - e[1][5]) > R * .15:
+        raise SystemExit("could not find the eyes and the mouth: are the poses named correctly?")
+    gap = abs(e[0][4] - e[1][4])
+    em, mm = np.zeros((h, w), np.uint8), np.zeros((h, w), np.uint8)
+    for b in e:
+        cv2.ellipse(em, (int(b[4]), int(b[5] + gap * .01)), (int(gap * .33), int(gap * .18)), 0, 0, 360, 255, -1)
+    bx, by, bw, bh = m[0][:4]
+    cv2.ellipse(mm, (int(bx + bw / 2), int(by + bh * .55)), (int(bw * .68), int(max(bh * .85, bw * .42))), 0, 0, 360, 255, -1)
+    out = {"base": base}
+    for n in NAMES[1:]:
+        k = mm if n in ("smile", "wide") else em
+        q = base.astype(np.uint8)
+        comps = cv2.connectedComponentsWithStats(k)
+        for i in range(1, comps[0]):
+            one = (comps[1] == i).astype(np.uint8) * 255
+            X, Y, W_, H_ = comps[2][i][:4]
+            if k is em:
+                # lids: only the skin tone around the eye is matched (a full blend makes them glow)
+                g = int(gap * .06)
+                edge = (cv2.dilate(one, np.ones((g, g))) > 0) & (cv2.erode(one, np.ones((g, g))) == 0)
+                edge &= np.abs(al[n] - base).max(2) < 40
+                tone = np.median((base - al[n])[edge], 0) if edge.sum() > 50 else 0
+                q[one > 0] = (al[n] + tone)[one > 0].clip(0, 255)
+                continue
+            q = cv2.seamlessClone(al[n].astype(np.uint8), q, one, (int(X + W_ // 2), int(Y + H_ // 2)), cv2.NORMAL_CLONE)
+        out[n] = q.astype(np.float32)
+    soft = lambda k, g: cv2.GaussianBlur(cv2.erode(k, np.ones((int(g), int(g)))).astype(np.float32) / 255, (0, 0), g / 3)
+    return out, soft(em, gap * .05), soft(mm, gap * .08)
+
+
 def load(folder):
     im = {}
     for n in NAMES:
@@ -30,20 +110,33 @@ def load(folder):
         if not f:
             raise SystemExit("%s: missing the '%s' picture" % (folder, n))
         im[n] = cv2.imread(os.path.join(folder, f[0]))[..., ::-1].astype(np.float32)
+    h, w = im["base"].shape[:2]
+    for n, p in im.items():
+        if abs(p.shape[0] - h) > 8 or abs(p.shape[1] - w) > 8:
+            raise SystemExit("%s: '%s' has another size" % (folder, n))
+        im[n] = cv2.copyMakeBorder(p, 0, 8, 0, 8, cv2.BORDER_REPLICATE)[:h, :w]
     b = im["base"]
-    key = np.clip(1 - (b[..., 1] - np.maximum(b[..., 0], b[..., 2]) - 12) / 90, 0, 1)
-    ys, xs = np.where(key > 0.5)
-    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    k = S * FILL / max(x1 - x0, y1 - y0)
-    M = np.float32([[k, 0, S / 2 - (x0 + x1) / 2 * k], [0, k, S / 2 - (y0 + y1) / 2 * k]])
+    key = green_key(b)
+    cx, cy, R, Ry, y0 = find_ring(key)                # hair may rise above it
+    rise = max(0.0, (cy - Ry) - y0)
+    clean = tidy(im, cx, cy, R)
+    masks = None
+    if clean:
+        im, *masks = clean
+    r_out = S * FILL / 2
+    if rise > R * .01:                                # leave room for it to move
+        r_out = min(r_out, (S / 2 - 8) / (1 + rise / R))
+    kx, ky = r_out / R, r_out / Ry                    # a slightly oval ring becomes round
+    M = np.float32([[kx, 0, S / 2 - cx * kx], [0, ky, S / 2 - cy * ky]])
     warp = lambda p: cv2.warpAffine(p, M, (S, S), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
     alpha = warp(cv2.erode(key, np.ones((3, 3))))
     out = {}
     for n, p in im.items():
         p = p.copy()
-        p[..., 1] = np.minimum(p[..., 1], np.maximum(p[..., 0], p[..., 2]))
+        spill = cv2.GaussianBlur(1 - key, (0, 0), 2) > .02     # only at the rim: green eyes stay green
+        p[..., 1] = np.where(spill, np.minimum(p[..., 1], np.maximum(p[..., 0], p[..., 2])), p[..., 1])
         out[n] = warp(p)
-    return out, alpha
+    return out, alpha, r_out, [warp(m) for m in masks] if masks else None
 
 
 def region(a, b, grow):
@@ -54,14 +147,13 @@ def region(a, b, grow):
     return cv2.GaussianBlur(cv2.dilate(keep, k).astype(np.float32), (0, 0), grow / 4)
 
 
-def cut_out(base):
+def cut_out(base, alpha, R):
     """Separates the character from the ring and the sky, and repairs both behind it."""
     gx, gy = np.meshgrid(np.arange(S, dtype=np.float32), np.arange(S, dtype=np.float32))
     c = (S - 1) / 2
     r = np.hypot(gx - c, gy - c)
-    R = S * FILL / 2
     hsv = cv2.cvtColor(base.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2HSV)
-    sky = ((hsv[..., 0] > 95) & (hsv[..., 0] < 116) & (hsv[..., 1] > 90) & (hsv[..., 2] > 125)).astype(np.uint8)
+    sky = ((hsv[..., 0] > 84) & (hsv[..., 0] < 116) & (hsv[..., 1] > 90) & (hsv[..., 2] > 125)).astype(np.uint8)
     # inner radius of the ring: where the sky stops, going out
     rim = [r[(sky > 0) & (np.abs(np.arctan2(gy - c, gx - c) - a) < .05)] for a in np.linspace(-.6, .2, 12)]
     rin = float(np.median([np.percentile(v, 99.5) for v in rim if len(v) > 30]))
@@ -72,9 +164,9 @@ def cut_out(base):
     mask[top] = cv2.GC_PR_BGD
     gold = (hsv[..., 0] > 10) & (hsv[..., 0] < 32) & (hsv[..., 1] > 70)
     mask[top & ~gold & (r < R - 1)] = cv2.GC_PR_FGD
-    mask[cv2.erode(sky, np.ones((3, 3))) > 0] = cv2.GC_BGD
-    mask[r > R - 1] = cv2.GC_BGD
+    mask[r > R - 1] = np.where(alpha[r > R - 1] > .5, cv2.GC_FGD, cv2.GC_BGD)
     mask[(np.hypot(gx - c, gy - c * 1.05) < R * .33)] = cv2.GC_FGD
+    mask[cv2.erode(sky, np.ones((3, 3))) > 0] = cv2.GC_BGD
     cv2.grabCut(cv2.cvtColor(base.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR), mask, None,
                 np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
     fg = np.isin(mask, [cv2.GC_FGD, cv2.GC_PR_FGD]).astype(np.uint8)
@@ -89,7 +181,7 @@ def cut_out(base):
             fg[lab == i] = 1
     solid = fg.copy()
     # ---- sky: a smooth surface fitted to what is visible
-    far = cv2.dilate(fg, np.ones((9, 9)))
+    far = cv2.dilate(fg, np.ones((17, 17)))
     ok = (r < rin - 3) & (far == 0)
     u, v = (gx - c) / R, (gy - c) / R
     B = np.stack([np.ones_like(u), u, v, u * u, u * v, v * v, u ** 3, u * u * v, u * v * v, v ** 3], -1)
@@ -114,7 +206,7 @@ def cut_out(base):
     mx = ((np.arctan2(gy - c, gx - c) + np.pi) / (2 * np.pi) * NA).astype(np.float32)
     my = ((r - rad[0]) * 2).astype(np.float32)
     ring = cv2.remap(np.concatenate([un, un[:, :2]], 1), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    behind = cv2.GaussianBlur(cv2.dilate(fg, np.ones((7, 7))).astype(np.float32), (0, 0), 1.5)[..., None]
+    behind = cv2.GaussianBlur(cv2.dilate(fg, np.ones((15, 15))).astype(np.float32), (0, 0), 1.5)[..., None]
     k = ease(rin - 4, rin - 1, r)[..., None]
     back = back * (1 - behind) + (skyfit * (1 - k) + ring * k) * behind
     # a little sky around the character is harmless (it moves over the same sky), gold is not
@@ -129,18 +221,22 @@ def cut_out(base):
 
 def rig(folder):
     """-> (sheet RGBA uint8, still RGBA uint8, data for the game)"""
-    P, alpha = load(folder)
+    P, alpha, R, masks = load(folder)
     base = P["base"]
     gx, gy = np.meshgrid(np.arange(S, dtype=np.float32), np.arange(S, dtype=np.float32))
-    back, fa, solid, rin, ycut = cut_out(base)
-    eye = np.maximum(region(P["closed"], base, 11), region(P["left"], base, 11))
-    # only the eyes: the brows belong to the smile. The glance changes nothing but the irises
-    d = cv2.GaussianBlur(np.abs(P["left"] - base).max(2), (0, 0), 2) * (eye > .3)
-    iy, ix = np.where(d > max(14, d.max() * .5))
-    gap = max(40.0, float(np.percentile(ix, 95) - np.percentile(ix, 5)))
-    mid = np.polyval(np.polyfit(ix, iy, 1), gx) if len(ix) > 30 else np.full_like(gx, iy.mean())
-    eye = (eye * ease(-gap * .36, -gap * .24, gy - mid) * (1 - ease(gap * .30, gap * .42, gy - mid))).astype(np.float32)
-    face = region(P["wide"], base, 17) * (1 - eye)
+    back, fa, solid, rin, ycut = cut_out(base, alpha, R)
+    if masks:
+        eye, face = masks
+        face = face * (1 - eye)
+    else:
+        eye = np.maximum(region(P["closed"], base, 11), region(P["left"], base, 11))
+        # only the eyes: the brows belong to the smile. The glance changes nothing but the irises
+        d = cv2.GaussianBlur(np.abs(P["left"] - base).max(2), (0, 0), 2) * (eye > .3)
+        iy, ix = np.where(d > max(14, d.max() * .5))
+        gap = max(40.0, float(np.percentile(ix, 95) - np.percentile(ix, 5)))
+        mid = np.polyval(np.polyfit(ix, iy, 1), gx) if len(ix) > 30 else np.full_like(gx, iy.mean())
+        eye = (eye * ease(-gap * .36, -gap * .24, gy - mid) * (1 - ease(gap * .30, gap * .42, gy - mid))).astype(np.float32)
+        face = region(P["wide"], base, 17) * (1 - eye)
     ys, xs = np.where(eye > .6)
     ex, ey, ew = (xs.min() + xs.max()) / 2, ys.mean(), xs.max() - xs.min()
     gray = lambda p: cv2.cvtColor(p.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
@@ -174,7 +270,7 @@ def rig(folder):
         sheet[y:y + h, x:x + w, :3] = rgb.clip(0, 255)
         sheet[y:y + h, x:x + w, 3] = (a * 255).clip(0, 255)
     put(0, 0, base, fa)
-    put(S, 0, back, alpha)
+    put(S, 0, back, np.clip(R + .5 - np.hypot(gx - (S - 1) / 2, gy - (S - 1) / 2), 0, 1))
     ecols = 512 // eb[2]
     if -(-(LID + LOOK) // ecols) * eb[3] > S:
         raise SystemExit("%s: the eyes change too large an area" % folder)
