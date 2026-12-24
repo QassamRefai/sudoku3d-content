@@ -1,0 +1,32 @@
+{
+  "id": "seacaptain",
+  "name": {
+    "en": "Sea Captain",
+    "ar": "القبطان البحري",
+    "es": "Capitán del Mar",
+    "fr": "Capitaine des Mers",
+    "de": "Kapitän zur See",
+    "pt": "Capitão do Mar",
+    "it": "Capitano di Mare",
+    "ru": "Морской капитан",
+    "tr": "Deniz Kaptanı",
+    "id": "Kapten Laut",
+    "zh": "航海船长",
+    "ja": "海の船長",
+    "ko": "바다의 선장",
+    "hi": "समुद्री कप्तान"
+  },
+  "price": 2200,
+  "earn": [
+    {
+      "world": 4,
+      "stars": 420,
+      "hours": 9
+    },
+    {
+      "streak": 50,
+      "perfect": 45,
+      "hours": 9
+    }
+  ]
+}

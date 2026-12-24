@@ -1,0 +1,32 @@
+{
+  "id": "dawnguardian",
+  "name": {
+    "en": "Dawn Guardian",
+    "ar": "حارسة الفجر",
+    "es": "Guardiana del Alba",
+    "fr": "Gardienne de l'Aube",
+    "de": "Hüterin der Dämmerung",
+    "pt": "Guardiã da Aurora",
+    "it": "Guardiana dell'Alba",
+    "ru": "Хранительница рассвета",
+    "tr": "Şafak Muhafızı",
+    "id": "Penjaga Fajar",
+    "zh": "黎明守护者",
+    "ja": "暁の守護者",
+    "ko": "새벽의 수호자",
+    "hi": "भोर की रक्षिका"
+  },
+  "price": 2200,
+  "earn": [
+    {
+      "world": 6,
+      "stars": 560,
+      "hours": 14
+    },
+    {
+      "streak": 85,
+      "perfect": 70,
+      "hours": 14
+    }
+  ]
+}

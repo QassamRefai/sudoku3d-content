@@ -1,0 +1,32 @@
+{
+  "id": "redemerald",
+  "name": {
+    "en": "Lady of the Red Emerald",
+    "ar": "سيدة الزمرد الأحمر",
+    "es": "Dama de la Esmeralda Roja",
+    "fr": "Dame à l'Émeraude Rouge",
+    "de": "Dame des Roten Smaragds",
+    "pt": "Dama da Esmeralda Vermelha",
+    "it": "Dama dello Smeraldo Rosso",
+    "ru": "Леди красного изумруда",
+    "tr": "Kızıl Zümrüt Leydisi",
+    "id": "Nona Zamrud Merah",
+    "zh": "红祖母绿夫人",
+    "ja": "赤いエメラルドの貴婦人",
+    "ko": "붉은 에메랄드의 여인",
+    "hi": "लाल पन्ने की स्वामिनी"
+  },
+  "price": 2200,
+  "earn": [
+    {
+      "world": 7,
+      "stars": 640,
+      "hours": 18
+    },
+    {
+      "streak": 110,
+      "perfect": 90,
+      "hours": 18
+    }
+  ]
+}

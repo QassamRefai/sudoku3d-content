@@ -50,6 +50,54 @@
    ]
   },
   {
+   "id": "x_dawnguardian",
+   "kind": "anim",
+   "name": {
+    "en": "Dawn Guardian",
+    "ar": "حارسة الفجر",
+    "es": "Guardiana del Alba",
+    "fr": "Gardienne de l'Aube",
+    "de": "Hüterin der Dämmerung",
+    "pt": "Guardiã da Aurora",
+    "it": "Guardiana dell'Alba",
+    "ru": "Хранительница рассвета",
+    "tr": "Şafak Muhafızı",
+    "id": "Penjaga Fajar",
+    "zh": "黎明守护者",
+    "ja": "暁の守護者",
+    "ko": "새벽의 수호자",
+    "hi": "भोर की रक्षिका"
+   },
+   "price": 2200,
+   "items": [
+    "x_dawnguardian"
+   ],
+   "cover": {
+    "path": "covers/x_dawnguardian-33ddf31dd3.webp",
+    "size": 15074,
+    "sha256": "33ddf31dd379a5cc96512656c69a2b71cebca019f9cf44b7173516df1f8992d3"
+   },
+   "file": {
+    "path": "packs/x_dawnguardian-4934cd3a31.zip",
+    "size": 462728,
+    "sha256": "4934cd3a317ff4a733d1f041af0b5a1080431c3614f72c9fe0aa380fdf6b425f"
+   },
+   "auto": true,
+   "src": "rig21-2f89606eab0f0b404b0e5414a849de3b2da3e202c0fc332d4d424d972691a3a398cbb0e0",
+   "earn": [
+    {
+     "world": 6,
+     "stars": 560,
+     "hours": 14
+    },
+    {
+     "streak": 85,
+     "perfect": 70,
+     "hours": 14
+    }
+   ]
+  },
+  {
    "id": "x_desertqueen",
    "kind": "anim",
    "name": {
@@ -98,6 +146,54 @@
    ]
   },
   {
+   "id": "x_elegancequeen",
+   "kind": "anim",
+   "name": {
+    "en": "Queen of Elegance",
+    "ar": "ملكة الأناقة",
+    "es": "Reina de la Elegancia",
+    "fr": "Reine de l'Élégance",
+    "de": "Königin der Eleganz",
+    "pt": "Rainha da Elegância",
+    "it": "Regina dell'Eleganza",
+    "ru": "Королева элегантности",
+    "tr": "Zarafet Kraliçesi",
+    "id": "Ratu Keanggunan",
+    "zh": "优雅女王",
+    "ja": "エレガンスの女王",
+    "ko": "우아함의 여왕",
+    "hi": "शालीनता की रानी"
+   },
+   "price": 2200,
+   "items": [
+    "x_elegancequeen"
+   ],
+   "cover": {
+    "path": "covers/x_elegancequeen-fc03652b0c.webp",
+    "size": 13994,
+    "sha256": "fc03652b0c79f9988620d852221b76fedc9bcc04503c03cd2c0138bb2ef709b8"
+   },
+   "file": {
+    "path": "packs/x_elegancequeen-d29b70766f.zip",
+    "size": 433796,
+    "sha256": "d29b70766faa3703727232c69caef66fdacf296d454a6d3f9548f9ca3c7b3518"
+   },
+   "auto": true,
+   "src": "rig21-477e1334c141e7ffc76d621556070783d4267d495170b3a1936220c0d1bef9be98cbb0e0",
+   "earn": [
+    {
+     "world": 7,
+     "stars": 720,
+     "hours": 22
+    },
+    {
+     "streak": 135,
+     "perfect": 110,
+     "hours": 22
+    }
+   ]
+  },
+  {
    "id": "x_northprincess",
    "kind": "anim",
    "name": {
@@ -142,6 +238,150 @@
      "streak": 75,
      "perfect": 60,
      "hours": 12
+    }
+   ]
+  },
+  {
+   "id": "x_palacejewel",
+   "kind": "anim",
+   "name": {
+    "en": "Palace Jewel",
+    "ar": "جوهرة القصر",
+    "es": "Joya del Palacio",
+    "fr": "Joyau du Palais",
+    "de": "Juwel des Palastes",
+    "pt": "Joia do Palácio",
+    "it": "Gioiello del Palazzo",
+    "ru": "Жемчужина дворца",
+    "tr": "Sarayın Mücevheri",
+    "id": "Permata Istana",
+    "zh": "宫廷明珠",
+    "ja": "宮殿の宝石",
+    "ko": "궁전의 보석",
+    "hi": "महल का रत्न"
+   },
+   "price": 2200,
+   "items": [
+    "x_palacejewel"
+   ],
+   "cover": {
+    "path": "covers/x_palacejewel-d3a06ab41a.webp",
+    "size": 14242,
+    "sha256": "d3a06ab41a92cb344fc69a465d0e8685d2f14d603a208b66f7f2f285aaf6ee86"
+   },
+   "file": {
+    "path": "packs/x_palacejewel-fd3f878f2e.zip",
+    "size": 411309,
+    "sha256": "fd3f878f2e79c60845fa7b0046968cc91c9cb42323258a229e3af6def7e94483"
+   },
+   "auto": true,
+   "src": "rig21-17449ed65c26ab472c8c9677f4dcf104cd08d37df8e0ff6f5399e259a2e13b7698cbb0e0",
+   "earn": [
+    {
+     "world": 6,
+     "stars": 600,
+     "hours": 16
+    },
+    {
+     "streak": 95,
+     "perfect": 85,
+     "hours": 16
+    }
+   ]
+  },
+  {
+   "id": "x_redemerald",
+   "kind": "anim",
+   "name": {
+    "en": "Lady of the Red Emerald",
+    "ar": "سيدة الزمرد الأحمر",
+    "es": "Dama de la Esmeralda Roja",
+    "fr": "Dame à l'Émeraude Rouge",
+    "de": "Dame des Roten Smaragds",
+    "pt": "Dama da Esmeralda Vermelha",
+    "it": "Dama dello Smeraldo Rosso",
+    "ru": "Леди красного изумруда",
+    "tr": "Kızıl Zümrüt Leydisi",
+    "id": "Nona Zamrud Merah",
+    "zh": "红祖母绿夫人",
+    "ja": "赤いエメラルドの貴婦人",
+    "ko": "붉은 에메랄드의 여인",
+    "hi": "लाल पन्ने की स्वामिनी"
+   },
+   "price": 2200,
+   "items": [
+    "x_redemerald"
+   ],
+   "cover": {
+    "path": "covers/x_redemerald-f0d25da2a7.webp",
+    "size": 15442,
+    "sha256": "f0d25da2a723224c6c413d421d6efe3427a3fd2a69ed7543211899e8c7f1c458"
+   },
+   "file": {
+    "path": "packs/x_redemerald-ef65bcddc6.zip",
+    "size": 470286,
+    "sha256": "ef65bcddc62bb25dc3162d8c8e61dcf046b2e121d2a800cd90b34970dc7105ed"
+   },
+   "auto": true,
+   "src": "rig21-1fb73fafafe1ea9385f1f68bd9bdd92d4d2e2fb76f078cb884de09b633b12d6598cbb0e0",
+   "earn": [
+    {
+     "world": 7,
+     "stars": 640,
+     "hours": 18
+    },
+    {
+     "streak": 110,
+     "perfect": 90,
+     "hours": 18
+    }
+   ]
+  },
+  {
+   "id": "x_seacaptain",
+   "kind": "anim",
+   "name": {
+    "en": "Sea Captain",
+    "ar": "القبطان البحري",
+    "es": "Capitán del Mar",
+    "fr": "Capitaine des Mers",
+    "de": "Kapitän zur See",
+    "pt": "Capitão do Mar",
+    "it": "Capitano di Mare",
+    "ru": "Морской капитан",
+    "tr": "Deniz Kaptanı",
+    "id": "Kapten Laut",
+    "zh": "航海船长",
+    "ja": "海の船長",
+    "ko": "바다의 선장",
+    "hi": "समुद्री कप्तान"
+   },
+   "price": 2200,
+   "items": [
+    "x_seacaptain"
+   ],
+   "cover": {
+    "path": "covers/x_seacaptain-c08686cd0a.webp",
+    "size": 15540,
+    "sha256": "c08686cd0a498615537c7619ac75bbdadd589dbcfff4f1f339b028a4542ec880"
+   },
+   "file": {
+    "path": "packs/x_seacaptain-28d5167ed6.zip",
+    "size": 606146,
+    "sha256": "28d5167ed6bb10e069a78abceb85e524fea0895351ca15952f2968eb70c1e205"
+   },
+   "auto": true,
+   "src": "rig21-52de67ba4cfa3b6d1dcf0f33e877e112efe5cad9fc092529453061936f2dba0498cbb0e0",
+   "earn": [
+    {
+     "world": 4,
+     "stars": 420,
+     "hours": 9
+    },
+    {
+     "streak": 50,
+     "perfect": 45,
+     "hours": 9
     }
    ]
   },
