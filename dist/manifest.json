@@ -73,14 +73,14 @@
     "x_dawnguardian"
    ],
    "cover": {
-    "path": "covers/x_dawnguardian-33ddf31dd3.webp",
-    "size": 15074,
-    "sha256": "33ddf31dd379a5cc96512656c69a2b71cebca019f9cf44b7173516df1f8992d3"
+    "path": "covers/x_dawnguardian-9139fd5734.webp",
+    "size": 15486,
+    "sha256": "9139fd57347b787aedd8edc4641bba3fe3518491b5881f190ff4ea15766d0ba6"
    },
    "file": {
-    "path": "packs/x_dawnguardian-4934cd3a31.zip",
-    "size": 462728,
-    "sha256": "4934cd3a317ff4a733d1f041af0b5a1080431c3614f72c9fe0aa380fdf6b425f"
+    "path": "packs/x_dawnguardian-33e6bccf3a.zip",
+    "size": 464765,
+    "sha256": "33e6bccf3aae58a6fd761cdc1de4f79a0415b7e81f40ff4fe6cef48e56709d8b"
    },
    "auto": true,
    "src": "rig21-2f89606eab0f0b404b0e5414a849de3b2da3e202c0fc332d4d424d972691a3a398cbb0e0",
@@ -194,6 +194,54 @@
    ]
   },
   {
+   "id": "x_palacejewel",
+   "kind": "anim",
+   "name": {
+    "en": "Palace Jewel",
+    "ar": "جوهرة القصر",
+    "es": "Joya del Palacio",
+    "fr": "Joyau du Palais",
+    "de": "Juwel des Palastes",
+    "pt": "Joia do Palácio",
+    "it": "Gioiello del Palazzo",
+    "ru": "Жемчужина дворца",
+    "tr": "Sarayın Mücevheri",
+    "id": "Permata Istana",
+    "zh": "宫廷明珠",
+    "ja": "宮殿の宝石",
+    "ko": "궁전의 보석",
+    "hi": "महल का रत्न"
+   },
+   "price": 2200,
+   "items": [
+    "x_palacejewel"
+   ],
+   "cover": {
+    "path": "covers/x_palacejewel-a7e1b1f83e.webp",
+    "size": 14820,
+    "sha256": "a7e1b1f83ec24ffb3353e540b7ac2cedba4c64595b2bac1b52c12a36ec8b4490"
+   },
+   "file": {
+    "path": "packs/x_palacejewel-848d5e8233.zip",
+    "size": 513050,
+    "sha256": "848d5e8233c51e149dfde15d1afa00b0d5ba96f01b17ec0adddf5e48b80d8b3e"
+   },
+   "auto": true,
+   "src": "rig21-8a225f039c4550fca9461aef24a186a3fc354c74f7d5273fc309493e1d0458f998cbb0e0",
+   "earn": [
+    {
+     "world": 6,
+     "stars": 600,
+     "hours": 16
+    },
+    {
+     "streak": 95,
+     "perfect": 85,
+     "hours": 16
+    }
+   ]
+  },
+  {
    "id": "x_redemerald",
    "kind": "anim",
    "name": {
@@ -217,14 +265,14 @@
     "x_redemerald"
    ],
    "cover": {
-    "path": "covers/x_redemerald-f0d25da2a7.webp",
-    "size": 15442,
-    "sha256": "f0d25da2a723224c6c413d421d6efe3427a3fd2a69ed7543211899e8c7f1c458"
+    "path": "covers/x_redemerald-1255cd3a9f.webp",
+    "size": 15522,
+    "sha256": "1255cd3a9f279289bcbf9c56cb67bcf0bc4524141b204744d6e9b727429a499b"
    },
    "file": {
-    "path": "packs/x_redemerald-ef65bcddc6.zip",
-    "size": 470286,
-    "sha256": "ef65bcddc62bb25dc3162d8c8e61dcf046b2e121d2a800cd90b34970dc7105ed"
+    "path": "packs/x_redemerald-b4d1c4dd64.zip",
+    "size": 458606,
+    "sha256": "b4d1c4dd64ae2da18e78afac36df2686979676971712a57732085931bcd12508"
    },
    "auto": true,
    "src": "rig21-1fb73fafafe1ea9385f1f68bd9bdd92d4d2e2fb76f078cb884de09b633b12d6598cbb0e0",
@@ -265,14 +313,14 @@
     "x_seacaptain"
    ],
    "cover": {
-    "path": "covers/x_seacaptain-c08686cd0a.webp",
-    "size": 15540,
-    "sha256": "c08686cd0a498615537c7619ac75bbdadd589dbcfff4f1f339b028a4542ec880"
+    "path": "covers/x_seacaptain-49b0562e9f.webp",
+    "size": 15764,
+    "sha256": "49b0562e9f906baf6a60dcb5d440d7830e1df05d54adad896632d15c1c4efff0"
    },
    "file": {
-    "path": "packs/x_seacaptain-28d5167ed6.zip",
-    "size": 606146,
-    "sha256": "28d5167ed6bb10e069a78abceb85e524fea0895351ca15952f2968eb70c1e205"
+    "path": "packs/x_seacaptain-525d2a7b99.zip",
+    "size": 601931,
+    "sha256": "525d2a7b991bb1e0965d66f29eebcfcf550e9ff783950ed4874999f50428e41f"
    },
    "auto": true,
    "src": "rig21-52de67ba4cfa3b6d1dcf0f33e877e112efe5cad9fc092529453061936f2dba0498cbb0e0",

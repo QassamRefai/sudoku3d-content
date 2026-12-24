@@ -48,6 +48,38 @@ def find_ring(key):
     return cx + .5, cy + .5, rx + .5, ry + .5, top
 
 
+def fit_ring(key):
+    """Like find_ring() for rings that are not quite round and carry sparkles: all of the
+    edge votes, and what does not agree (hair, sparkles) hardly counts."""
+    from scipy.optimize import least_squares
+    cs, _ = cv2.findContours((key > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    p = max(cs, key=cv2.contourArea)[:, 0].astype(np.float64)
+    lo, hi = p.min(0), p.max(0)
+    f = lambda q: (np.hypot((p[:, 0] - q[0]) / q[2], (p[:, 1] - q[1]) / q[3]) - 1) * q[2]
+    cx, cy, rx, ry = least_squares(f, np.r_[(lo + hi) / 2, (hi - lo) / 2], loss="cauchy").x
+    return cx + .5, cy + .5, rx + .5, ry + .5, lo[1]
+
+
+def rounder(alpha, R):
+    """Map that turns the drawn ring into a true circle: in every direction its outer edge is
+    pulled to radius R. The middle of the picture, where the face is, stays untouched."""
+    n = 720
+    t = np.arange(n) * 2 * np.pi / n
+    rr = np.arange(R * .85, R * 1.1, .25)
+    x, y = S / 2 + np.cos(t)[:, None] * rr, S / 2 + np.sin(t)[:, None] * rr
+    v = cv2.remap(alpha.astype(np.float32), (x - .5).astype(np.float32), (y - .5).astype(np.float32), cv2.INTER_LINEAR) > .5
+    e = rr[np.where(v.all(1), len(rr) - 1, np.argmin(v, 1))] / R
+    win = np.stack([np.roll(e, k) for k in range(-16, 17)])          # sparkles are narrower than this
+    e = np.median(win, 0).clip(.93, 1.02)
+    e = cv2.GaussianBlur(np.r_[e, e, e].astype(np.float32)[None], (0, 0), 8)[0, n:2 * n] - 1.0 / R
+    gy, gx = np.mgrid[0:S, 0:S].astype(np.float32)
+    dx, dy = gx + .5 - S / 2, gy + .5 - S / 2
+    r = np.hypot(dx, dy)
+    k = np.interp(np.arctan2(dy, dx) % (2 * np.pi), np.r_[t, 2 * np.pi], np.r_[e, e[0]])
+    k = 1 + (k - 1) * ease(R * .74, R * .98, r)
+    return (S / 2 + dx * k - .5).astype(np.float32), (S / 2 + dy * k - .5).astype(np.float32)
+
+
 def tidy(im, x, y, R):
     """Pictures drawn again for each pose differ a little everywhere (hair, metal, cloth).
     Each one is lined up with the base, and only its eyes or its mouth are kept, blended
@@ -162,7 +194,7 @@ def load(folder, room=False):
         im[n] = cv2.copyMakeBorder(p, 0, 8, 0, 8, cv2.BORDER_REPLICATE)[:h, :w]
     b = im["base"]
     key = green_key(b)
-    cx, cy, R, Ry, y0 = find_ring(key)                # hair may rise above it
+    cx, cy, R, Ry, y0 = (fit_ring if any(n in im for n in FEEL) else find_ring)(key)                # hair may rise above it
     rise = max(0.0, (cy - Ry) - y0)
     raw = im
     clean = tidy({n: p for n, p in im.items() if n not in FEEL}, cx, cy, R)
@@ -175,6 +207,12 @@ def load(folder, room=False):
     M = np.float32([[kx, 0, S / 2 - cx * kx], [0, ky, S / 2 - cy * ky]])
     warp = lambda p: cv2.warpAffine(p, M, (S, S), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
     alpha = warp(cv2.erode(key, np.ones((3, 3))))
+    if any(n in raw for n in FEEL):
+        mx, my = rounder(alpha, r_out)
+        inv = cv2.invertAffineTransform(M)
+        sx, sy = inv[0, 0] * mx + inv[0, 2], inv[1, 1] * my + inv[1, 2]
+        warp = lambda p: cv2.remap(p, sx.astype(np.float32), sy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        alpha = warp(cv2.erode(key, np.ones((3, 3))))
     out = {}
     for n, p in im.items():
         p = p.copy()
@@ -485,7 +523,7 @@ class Face:
             m = np.maximum(*[self.poly(cv2.convexHull(np.concatenate([now[a + b], self.B[a + b]]).astype(np.float32))[:, 0], 1.0, grow) for a, b in (LID_R, LID_L)])
         else:
             m = self.poly(cv2.convexHull(now[ids].astype(np.float32))[:, 0], 1.0, grow)
-        m = cv2.GaussianBlur(m, (0, 0), grow * .45)
+        m = cv2.GaussianBlur(m, (0, 0), grow * (.20 if eyes else .45))      # lids: no trace of the open lashes
         for u, l_ in but:
             m = m * (1 - self.poly(np.concatenate([u, l_[::-1]]), 1.0, 2))
         on = (m > .5) & (np.abs(p - f).max(2) < 30)
@@ -541,7 +579,7 @@ class Face:
         if n not in self.pics:
             ids = LID_R[0] + LID_R[1] + LID_L[0] + LID_L[1]
             now = np.where(np.isin(np.arange(len(self.B)), ids)[:, None], self.L[n], self.B)
-            self.pics[n] = self.detail(self.base, n, now, ids, self.eye_w * .40, eyes=True), now
+            self.pics[n] = self.detail(self.base, n, now, ids, self.eye_w * .52, eyes=True), now
         return self.pics[n]
 
     def blink(self, k, k_half):
