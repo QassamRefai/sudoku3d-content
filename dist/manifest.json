@@ -1,0 +1,53 @@
+{
+ "format": 1,
+ "packs": [
+  {
+   "id": "x_blueprince",
+   "kind": "anim",
+   "name": {
+    "en": "Blue Prince",
+    "ar": "الأمير الأزرق",
+    "es": "Príncipe azul",
+    "fr": "Prince bleu",
+    "de": "Blauer Prinz",
+    "pt": "Príncipe azul",
+    "it": "Principe azzurro",
+    "ru": "Синий принц",
+    "tr": "Mavi Prens",
+    "id": "Pangeran Biru",
+    "zh": "蓝衣王子",
+    "ja": "青の王子",
+    "ko": "푸른 왕자",
+    "hi": "नीला राजकुमार"
+   },
+   "price": 2200,
+   "items": [
+    "x_blueprince"
+   ],
+   "cover": {
+    "path": "covers/x_blueprince-d92eb56214.webp",
+    "size": 18890,
+    "sha256": "d92eb5621453c2e51ba2e176a80ee48ad7b2e25b3b4e40ac974aa44695d86726"
+   },
+   "file": {
+    "path": "packs/x_blueprince-2da15176d2.zip",
+    "size": 1109260,
+    "sha256": "2da15176d253acf31a20e050006b15367e8bf6bd9154dc0f9a52b1b4d0a28ff2"
+   },
+   "auto": true,
+   "src": "d977ca56298c8837e8f8d117af2de80c8c2662d225ec79cac3c78600ae5aabcea4dec87f",
+   "earn": [
+    {
+     "world": 5,
+     "stars": 480,
+     "hours": 10
+    },
+    {
+     "streak": 60,
+     "perfect": 50,
+     "hours": 10
+    }
+   ]
+  }
+ ]
+}

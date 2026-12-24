@@ -1,0 +1,62 @@
+{
+  "id": "blueprince",
+  "name": {
+    "en": "Blue Prince",
+    "ar": "الأمير الأزرق",
+    "es": "Príncipe azul",
+    "fr": "Prince bleu",
+    "de": "Blauer Prinz",
+    "pt": "Príncipe azul",
+    "it": "Principe azzurro",
+    "ru": "Синий принц",
+    "tr": "Mavi Prens",
+    "id": "Pangeran Biru",
+    "zh": "蓝衣王子",
+    "ja": "青の王子",
+    "ko": "푸른 왕자",
+    "hi": "नीला राजकुमार"
+  },
+  "price": 2200,
+  "grid": [
+    6,
+    4
+  ],
+  "ms": [
+    700,
+    110,
+    110,
+    90,
+    90,
+    130,
+    130,
+    90,
+    110,
+    110,
+    130,
+    420,
+    130,
+    120,
+    200,
+    110,
+    420,
+    130,
+    300,
+    130,
+    120,
+    120,
+    120,
+    300
+  ],
+  "earn": [
+    {
+      "world": 5,
+      "stars": 480,
+      "hours": 10
+    },
+    {
+      "streak": 60,
+      "perfect": 50,
+      "hours": 10
+    }
+  ]
+}

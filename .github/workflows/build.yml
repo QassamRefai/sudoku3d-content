@@ -1,0 +1,23 @@
+name: build
+on:
+  push:
+    branches: [main]
+    paths: ["packs/**", "animated/**", "tools/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow numpy opencv-python-headless
+      - run: python tools/build.py
+      - run: |
+          git config user.name "content-bot"
+          git config user.email "content-bot@users.noreply.github.com"
+          git add dist
+          git diff --cached --quiet || (git commit -m "Build content" && git pull --rebase && git push)
