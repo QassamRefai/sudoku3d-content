@@ -146,54 +146,6 @@
    ]
   },
   {
-   "id": "x_elegancequeen",
-   "kind": "anim",
-   "name": {
-    "en": "Queen of Elegance",
-    "ar": "ملكة الأناقة",
-    "es": "Reina de la Elegancia",
-    "fr": "Reine de l'Élégance",
-    "de": "Königin der Eleganz",
-    "pt": "Rainha da Elegância",
-    "it": "Regina dell'Eleganza",
-    "ru": "Королева элегантности",
-    "tr": "Zarafet Kraliçesi",
-    "id": "Ratu Keanggunan",
-    "zh": "优雅女王",
-    "ja": "エレガンスの女王",
-    "ko": "우아함의 여왕",
-    "hi": "शालीनता की रानी"
-   },
-   "price": 2200,
-   "items": [
-    "x_elegancequeen"
-   ],
-   "cover": {
-    "path": "covers/x_elegancequeen-fc03652b0c.webp",
-    "size": 13994,
-    "sha256": "fc03652b0c79f9988620d852221b76fedc9bcc04503c03cd2c0138bb2ef709b8"
-   },
-   "file": {
-    "path": "packs/x_elegancequeen-d29b70766f.zip",
-    "size": 433796,
-    "sha256": "d29b70766faa3703727232c69caef66fdacf296d454a6d3f9548f9ca3c7b3518"
-   },
-   "auto": true,
-   "src": "rig21-477e1334c141e7ffc76d621556070783d4267d495170b3a1936220c0d1bef9be98cbb0e0",
-   "earn": [
-    {
-     "world": 7,
-     "stars": 720,
-     "hours": 22
-    },
-    {
-     "streak": 135,
-     "perfect": 110,
-     "hours": 22
-    }
-   ]
-  },
-  {
    "id": "x_northprincess",
    "kind": "anim",
    "name": {
@@ -238,54 +190,6 @@
      "streak": 75,
      "perfect": 60,
      "hours": 12
-    }
-   ]
-  },
-  {
-   "id": "x_palacejewel",
-   "kind": "anim",
-   "name": {
-    "en": "Palace Jewel",
-    "ar": "جوهرة القصر",
-    "es": "Joya del Palacio",
-    "fr": "Joyau du Palais",
-    "de": "Juwel des Palastes",
-    "pt": "Joia do Palácio",
-    "it": "Gioiello del Palazzo",
-    "ru": "Жемчужина дворца",
-    "tr": "Sarayın Mücevheri",
-    "id": "Permata Istana",
-    "zh": "宫廷明珠",
-    "ja": "宮殿の宝石",
-    "ko": "궁전의 보석",
-    "hi": "महल का रत्न"
-   },
-   "price": 2200,
-   "items": [
-    "x_palacejewel"
-   ],
-   "cover": {
-    "path": "covers/x_palacejewel-d3a06ab41a.webp",
-    "size": 14242,
-    "sha256": "d3a06ab41a92cb344fc69a465d0e8685d2f14d603a208b66f7f2f285aaf6ee86"
-   },
-   "file": {
-    "path": "packs/x_palacejewel-fd3f878f2e.zip",
-    "size": 411309,
-    "sha256": "fd3f878f2e79c60845fa7b0046968cc91c9cb42323258a229e3af6def7e94483"
-   },
-   "auto": true,
-   "src": "rig21-17449ed65c26ab472c8c9677f4dcf104cd08d37df8e0ff6f5399e259a2e13b7698cbb0e0",
-   "earn": [
-    {
-     "world": 6,
-     "stars": 600,
-     "hours": 16
-    },
-    {
-     "streak": 95,
-     "perfect": 85,
-     "hours": 16
     }
    ]
   },
