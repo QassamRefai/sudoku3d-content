@@ -222,7 +222,7 @@ def load(folder, room=False):
     return out, alpha, r_out, M, raw, im["closed"], im["half"]
 
 
-def cut_out(base, alpha, R):
+def cut_out(base, alpha, R, strict=False):
     """Separates the character from the ring and the sky, and repairs both behind it."""
     gx, gy = np.meshgrid(np.arange(S, dtype=np.float32), np.arange(S, dtype=np.float32))
     c = (S - 1) / 2
@@ -247,12 +247,32 @@ def cut_out(base, alpha, R):
     gold = (hsv[..., 0] > 10) & (hsv[..., 0] < 32) & (hsv[..., 1] > 70)
     mask[top & ~gold & (r < R - 1)] = cv2.GC_PR_FGD
     mask[r > R - 1] = np.where(alpha[r > R - 1] > .5, cv2.GC_FGD, cv2.GC_BGD)
+    metal = np.zeros((S, S), bool)
+    if strict:                                        # gold of the ring next to hair is still the ring
+        hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+        metal = (hh >= 12) & (hh <= 36) & (vv > 55) & ((ss > 95) | ((vv > 190) & (ss > 30)))
+        metal = (cv2.GaussianBlur(metal.astype(np.float32), (0, 0), 1.6) > .5) & (r > rin - 2)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(metal.astype(np.uint8), connectivity=4)
+        rim = metal & ((r > R - 3) | (gy > c - R * .5))
+        for i in range(1, n):                         # gold with hair all around it is jewellery
+            if not rim[lab == i].any():
+                metal[lab == i] = False
+                mask[lab == i] = cv2.GC_FGD
+        mask[(r > R - 1) & (r < R + 2)] = cv2.GC_PR_FGD
+        mask[(r > R - 1) & (alpha <= .5)] = cv2.GC_BGD
+        mask[metal] = cv2.GC_BGD
+        jewel = (mask == cv2.GC_FGD) & (r > rin - 2) & (r < R - 1)
     mask[(np.hypot(gx - c, gy - c * 1.05) < R * .33)] = cv2.GC_FGD
     mask[cv2.erode(sky, np.ones((3, 3))) > 0] = cv2.GC_BGD
     cv2.grabCut(cv2.cvtColor(base.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR), mask, None,
                 np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
     fg = np.isin(mask, [cv2.GC_FGD, cv2.GC_PR_FGD]).astype(np.uint8)
     fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((5, 5)))
+    if strict:
+        fg[metal] = 0
+        fg[jewel] = 1
+        rim = r > rin - 2                             # slivers between the bands of the ring
+        fg = np.where(rim, cv2.morphologyEx(fg, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))), fg)
     fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3)))
     n, lab, st, _ = cv2.connectedComponentsWithStats(fg)
     fg = (lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8)
@@ -302,6 +322,34 @@ def cut_out(base, alpha, R):
     fa = np.clip(wide * inside + soft * (1 - inside), 0, 1)
     over = np.where((solid > 0) & (r > rin + 4) & (gy < c))[0]
     ycut = float(over.max() + 6) if len(over) else 0.0
+    if strict and ycut:
+        # the head moves in front of the ring down to the eyes; the body stays behind it
+        near = ((solid > 0) & (r > rin - 14)).any(1)
+        y = int(ycut)
+        while y < S - 1 and near[y]:                  # past the sides of the head ...
+            y += 1
+        while y < S - 1 and not near[y]:              # ... to where hair or shoulders meet the ring
+            y += 1
+        ycut = max(ycut, min(c * .66, y - 24.0))
+        # behind the ring the character is whole up to the gold, without its shadow line
+        pull = np.where((r > rin - 6) & (gy > ycut), (rin - 6) / np.maximum(r, 1), 1).astype(np.float32)
+        qx, qy = c + (gx - c) * pull, c + (gy - c) * pull
+        cloth = ((r > rin - 34) & (r < rin - 3) & (gy > ycut) & (cv2.dilate(sky, np.ones((3, 3))) == 0)).astype(np.uint8)
+        cloth = cv2.morphologyEx(cloth, cv2.MORPH_OPEN, np.ones((7, 7)))      # gold cloth next to the gold ring
+        solid = solid | cloth
+        fa = np.maximum(fa, cv2.GaussianBlur(cloth.astype(np.float32), (0, 0), .9))
+        whole = cv2.GaussianBlur(cv2.morphologyEx(solid, cv2.MORPH_CLOSE, np.ones((5, 5))).astype(np.float32), (0, 0), .7)
+        fa = np.where(pull < 1, cv2.remap(whole, qx, qy, cv2.INTER_LINEAR), fa)
+        fa[(r > rin + 1) & (gy > ycut)] = 0
+        base[:] = np.where((pull < 1)[..., None], cv2.remap(base, qx, qy, cv2.INTER_LINEAR), base)
+        # hair in front of the gold: no sky may cling to it
+        up = (1 - ease(ycut + 6, ycut + 30, gy)).astype(np.float32)
+        core = cv2.erode(solid, np.ones((3, 3))).astype(np.float32)
+        near = cv2.GaussianBlur(np.dstack([base * core[..., None], core]).astype(np.float32), (0, 0), 1.6)
+        own = near[..., :3] / np.maximum(near[..., 3:], 1e-3)
+        edge = (up * (core < .5) * (near[..., 3] > .02))[..., None]
+        base[:] = base * (1 - edge) + own * edge
+        fa = fa * (1 - up) + np.minimum(soft, near[..., 3] * 3) * up
     return back, fa, solid, rin, ycut
 
 
@@ -677,11 +725,11 @@ def rig(folder):
     P, alpha, R, M, raw, closed, _ = load(folder)
     base = P["base"]
     gx, gy = np.meshgrid(np.arange(S, dtype=np.float32), np.arange(S, dtype=np.float32))
-    back, fa, solid, rin, ycut = cut_out(base, alpha, R)
+    back, fa, solid, rin, ycut = cut_out(base, alpha, R, any(n in raw for n in FEEL))
     if any(n in raw for n in FEEL) and np.where((fa > .5).sum(1) > 0)[0][0] < 14 and R > S * FILL / 2 - 1:
         P, alpha, R, M, raw, closed, _ = load(folder, True)        # hair that just reaches the top needs room too
         base = P["base"]
-        back, fa, solid, rin, ycut = cut_out(base, alpha, R)
+        back, fa, solid, rin, ycut = cut_out(base, alpha, R, True)
     F = Face(raw, closed)
     real = any(n in raw for n in FEEL)          # a full set of matching pictures: end every move on the picture itself
     if real:
