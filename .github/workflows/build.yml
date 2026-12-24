@@ -2,7 +2,7 @@ name: build
 on:
   push:
     branches: [main]
-    paths: ["packs/**", "animated/**", "tools/**"]
+    paths: ["packs/**", "animated/**", "tools/**", "requirements.txt", ".github/workflows/build.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,7 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install pillow numpy opencv-python-headless
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libgles2
+      - run: pip install -r requirements.txt
+      - name: face tools work
+        run: python -c "import sys; sys.path.insert(0,'tools'); import poses,cv2,scipy; print(len(poses.mesh({'b':cv2.imread('animated/desertqueen/poses/base.png')[...,::-1]})['b']))"
       - run: python tools/build.py
       - run: |
           git config user.name "content-bot"

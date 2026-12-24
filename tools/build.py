@@ -233,7 +233,7 @@ def main():
             if isinstance(name, str):
                 name = {"en": name}
             name.setdefault("en", re.sub(r"[_\-]+", " ", d).strip().title())
-            h = ("rig9-" if posed else "") + source_hash(folder, pics) + sha(json.dumps([info.get("grid"), info.get("ms"), info.get("smooth", True)]).encode())[:8]
+            h = ("rig21-" if posed else "") + source_hash(folder, pics) + sha(json.dumps([info.get("grid"), info.get("ms"), info.get("smooth", True)]).encode())[:8]
             items = [pid] if kind == "anim" else ["%s_%02d" % (pid, i + 1) for i in range(len(pics))]
             prev = old.get(pid)
             if prev and prev.get("src") == h and all(os.path.exists(os.path.join(DIST, prev[k]["path"])) for k in ("cover", "file")):

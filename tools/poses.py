@@ -17,7 +17,6 @@ NAMES = ["base", "half", "closed", "left", "smile", "wide"]
 MORE = ["right", "up", "surprise", "laugh"]
 S = 512
 FILL = 500 / 512     # the ring's diameter in the picture
-LID, LOOK, GRIN = 7, 5, 9   # steps from the base to each expression
 
 
 def ease(a, b, t):
@@ -162,13 +161,13 @@ def load(folder):
     key = green_key(b)
     cx, cy, R, Ry, y0 = find_ring(key)                # hair may rise above it
     rise = max(0.0, (cy - Ry) - y0)
+    raw = im
     clean = tidy(im, cx, cy, R)
-    masks = None
     if clean:
-        im, *masks = clean
+        im = clean[0]
     r_out = S * FILL / 2
     if rise > R * .01:                                # leave room for it to move
-        r_out = min(r_out, (S / 2 - 8) / (1 + rise / R))
+        r_out = min(r_out, (S / 2 - 15) / (1 + rise / R))
     kx, ky = r_out / R, r_out / Ry                    # a slightly oval ring becomes round
     M = np.float32([[kx, 0, S / 2 - cx * kx], [0, ky, S / 2 - cy * ky]])
     warp = lambda p: cv2.warpAffine(p, M, (S, S), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
@@ -179,15 +178,7 @@ def load(folder):
         spill = cv2.GaussianBlur(1 - key, (0, 0), 2) > .02     # only at the rim: green eyes stay green
         p[..., 1] = np.where(spill, np.minimum(p[..., 1], np.maximum(p[..., 0], p[..., 2])), p[..., 1])
         out[n] = warp(p)
-    return out, alpha, r_out, [{n: warp(m) for n, m in k.items()} for k in masks] if masks else None
-
-
-def region(a, b, grow):
-    d = cv2.GaussianBlur(np.abs(a - b).max(2), (0, 0), 2.4)
-    n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate((d > 14).astype(np.uint8), np.ones((7, 7))))
-    keep = np.isin(lab, [i for i in range(1, n) if st[i][4] > 220]).astype(np.uint8)
-    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (grow, grow))
-    return cv2.GaussianBlur(cv2.dilate(keep, k).astype(np.float32), (0, 0), grow / 4)
+    return out, alpha, r_out, M, raw, im["closed"]
 
 
 def cut_out(base, alpha, R):
@@ -217,7 +208,7 @@ def cut_out(base, alpha, R):
     fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3)))
     n, lab, st, _ = cv2.connectedComponentsWithStats(fg)
     fg = (lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8)
-    inv = 1 - fg                                   # holes (dark blue clothes) belong to the character
+    inv = (1 - fg) * (r < rin - 1).astype(np.uint8)                                   # holes (dark blue clothes) belong to the character
     n, lab, st, _ = cv2.connectedComponentsWithStats(inv)
     for i in range(1, n):
         if st[i][4] < 1500:
@@ -262,72 +253,289 @@ def cut_out(base, alpha, R):
     return back, fa, solid, rin, ycut
 
 
+# ------------------------------------------------------------------ the face
+# Points of the MediaPipe face mesh.
+LID_R = ([33, 246, 161, 160, 159, 158, 157, 173, 133], [33, 7, 163, 144, 145, 153, 154, 155, 133])
+LID_L = ([263, 466, 388, 387, 386, 385, 384, 398, 362], [263, 249, 390, 373, 374, 380, 381, 382, 362])
+BROWS = [70, 63, 105, 66, 107, 46, 53, 52, 65, 55, 300, 293, 334, 296, 336, 276, 283, 282, 295, 285]
+IRIS = [468, 469, 470, 471, 472, 473, 474, 475, 476, 477]
+LIP_IN = ([78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308], [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308])
+LIP_OUT = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 146, 91, 181, 84, 17, 314, 405, 321, 375]
+CHEEK = [50, 280, 205, 425, 187, 411, 216, 436, 207, 427, 98, 327, 2, 1, 4]
+JAW = [172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397]
+STEADY = [168, 6, 197, 195, 33, 133, 362, 263, 10, 151, 9, 127, 356, 234, 454]
+
+
+def mesh(pics):
+    import mediapipe as mp
+    f = mp.solutions.face_mesh.FaceMesh(static_image_mode=True, refine_landmarks=True, max_num_faces=1, min_detection_confidence=.2)
+    out = {}
+    for n, p in pics.items():
+        r = f.process(p.clip(0, 255).astype(np.uint8))
+        if not r.multi_face_landmarks:
+            raise SystemExit("no face found in the picture '%s'" % n)
+        h, w = p.shape[:2]
+        out[n] = np.array([[l.x * w, l.y * h] for l in r.multi_face_landmarks[0].landmark])
+    return out
+
+
+class Face:
+    """Builds every in-between frame by moving the base picture itself, so skin, lips and
+    light never change; only teeth and closed lids are taken from the other poses."""
+
+    def __init__(self, raw, closed):
+        self.base = raw["base"]
+        self.h, self.w = self.base.shape[:2]
+        self.gx, self.gy = np.meshgrid(np.arange(self.w, dtype=np.float32), np.arange(self.h, dtype=np.float32))
+        self.L = mesh(raw)
+        B = self.B = self.L["base"]
+        self.raw = {"base": self.base}
+        for n in raw:                                # every head goes exactly where the base's is
+            if n == "base":
+                continue
+            M, _ = cv2.estimateAffinePartial2D(self.L[n][STEADY], B[STEADY], method=cv2.LMEDS)
+            self.L[n] = self.L[n] @ M[:, :2].T + M[:, 2]
+            self.raw[n] = cv2.warpAffine(raw[n], M, (self.w, self.h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 255)
+        self.closed = closed
+        self.LC = mesh({"closed": closed})["closed"]
+        self.eye_w = np.linalg.norm(B[33] - B[133])
+        o = B[[10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148,
+               176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]]
+        c = o.mean(0)
+        self.fixed = np.concatenate([(o - c) * 1.18 + c, (o - c) * 1.35 + c])   # beyond the face nothing moves
+
+    def field(self, ids, dst, src, hold=()):
+        """Smooth map that puts the points `src` at `dst` (backward map for remap)."""
+        from scipy.interpolate import RBFInterpolator
+        x = np.concatenate([dst, self.B[list(hold)] if len(hold) else np.zeros((0, 2)), self.fixed])
+        v = np.concatenate([src - dst, np.zeros((len(x) - len(dst), 2))])
+        _, one = np.unique(x.round(1), axis=0, return_index=True)
+        f = RBFInterpolator(x[one], v[one], kernel="thin_plate_spline", smoothing=2.0)
+        lo, hi = self.fixed.min(0) - 4, self.fixed.max(0) + 4
+        st = 5
+        ax, ay = np.arange(lo[0], hi[0], st), np.arange(lo[1], hi[1], st)
+        g = np.stack(np.meshgrid(ax, ay), -1).reshape(-1, 2)
+        d = f(g).reshape(len(ay), len(ax), 2).astype(np.float32)
+        mx = ((self.gx - lo[0]) / st).astype(np.float32)
+        my = ((self.gy - lo[1]) / st).astype(np.float32)
+        D = cv2.remap(d, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        return self.gx + D[..., 0], self.gy + D[..., 1]
+
+    def poly(self, pts, soft=.8, grow=0.0):
+        k = np.zeros((self.h * 2, self.w * 2), np.uint8)
+        cv2.fillPoly(k, [np.round(pts * 2 * 8).astype(np.int32)], 255, cv2.LINE_AA, 3)
+        if grow:
+            k = cv2.dilate(k, np.ones((int(grow * 2) + 1,) * 2))
+        return cv2.GaussianBlur(cv2.resize(k, (self.w, self.h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, (0, 0), soft)
+
+    def take(self, p, m):
+        return cv2.remap(p, m[0], m[1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 255)
+
+    # ---- mouth and cheeks
+    def mouth(self, shape, teeth, amount=1.0):
+        """The base with its mouth, cheeks and jaw moved to `shape`; `teeth` = pose for the inside."""
+        ids = LIP_IN[0] + LIP_IN[1][1:-1] + LIP_OUT + CHEEK + JAW
+        d = shape[ids] - self.B[ids]
+        k = np.array([1.0] * (20 + len(LIP_OUT)) + [.8] * len(CHEEK) + [.5] * len(JAW))[:, None]
+        dst = self.B[ids] + d * k
+        at = dict(zip(ids, dst))
+        f = self.take(self.base, self.field(ids, dst, self.B[ids], hold=[33, 133, 362, 263, 168, 6, 195, 159, 386, 145, 374]))
+        up, lo = np.array([at[i] for i in LIP_IN[0]]), np.array([at[i] for i in LIP_IN[1]])
+        gap = np.linalg.norm(up[5] - lo[5])
+        if teeth and gap > 1.2:
+            # teeth keep their size and hang from the upper lip; the lips uncover them
+            T, L = self.raw[teeth], self.L[teeth]
+            tu = L[LIP_IN[0]]
+            sx = (self.gx - up[0][0]) / (up[-1][0] - up[0][0]) * (tu[-1][0] - tu[0][0]) + tu[0][0]
+            cu, tc = np.interp(self.gx[0], up[:, 0], up[:, 1]), np.interp(sx[0], tu[:, 0], tu[:, 1])
+            sy = self.gy + (tc - cu)[None]
+            inner = self.take(T, (sx.astype(np.float32), sy.astype(np.float32)))
+            m = self.poly(np.concatenate([up, lo[::-1]]), .7)
+            shade = np.clip((self.gy - cu[None]) / max(gap * .35, 2), 0, 1) * .22 + .78      # the lip's shadow
+            m = m[..., None] * min(1.0, (gap - 1.2) / 2.5)
+            f = f * (1 - m) + inner * shade[..., None] * m
+        return f
+
+    # ---- eyes: skin and lids move over an eyeball of its own (white + iris)
+    def eyeball(self, mv=(0.0, 0.0)):
+        if not hasattr(self, "white"):
+            B, e = self.B, self.eye_w
+            self.white, self.irises = self.base.copy(), []
+            for (up, lo), ids in ((LID_R, IRIS[:5]), (LID_L, IRIS[5:])):
+                open_ = cv2.erode((self.poly(np.concatenate([B[up], B[lo][::-1]]), .4) > .6).astype(np.uint8), np.ones((3, 3)))
+                c = B[ids[0]]
+                rad = np.mean([np.linalg.norm(B[i] - c) for i in ids[1:]]) * 1.06
+                rr = np.hypot(self.gx - c[0], self.gy - c[1])
+                sure = (open_ > 0) & (rr > rad * 1.12)
+                x0, x1, y0, y1 = [int(v) for v in (B[up[0]][0], B[up[-1]][0], 0, 0)]
+                x0, x1 = min(x0, x1) - int(e * .15), max(x0, x1) + int(e * .15)
+                y0, y1 = int(c[1] - e * .55), int(c[1] + e * .55)
+                win = (slice(y0, y1), slice(x0, x1))
+                # the white behind the iris and under the lids: spread from the white that shows
+                w_ = sure[win].astype(np.float32)
+                lum = self.base[win].mean(2)
+                w_ *= lum > np.percentile(lum[sure[win]], 35) if sure[win].any() else 1
+                num = cv2.GaussianBlur(self.base[win] * w_[..., None], (0, 0), e * .16) + self.base[win][w_ > 0].mean(0) * 1e-3
+                den = cv2.GaussianBlur(w_, (0, 0), e * .16) + 1e-3
+                self.white[win] = num / den[..., None]
+                keep = cv2.GaussianBlur(cv2.erode(sure[win].astype(np.uint8), np.ones((3, 3))).astype(np.float32), (0, 0), 1)[..., None]
+                self.white[win] = self.white[win] * (1 - keep) + self.base[win] * keep
+                # the iris, its hidden top completed from its lower half
+                iris = self.base.copy()
+                flip = cv2.remap(self.base, self.gx, (2 * c[1] - self.gy).astype(np.float32), cv2.INTER_LINEAR)
+                hid = 1 - cv2.GaussianBlur(cv2.erode(open_, np.ones((3, 3))).astype(np.float32), (0, 0), 1.2)[..., None]
+                iris = iris * (1 - hid) + flip * hid
+                a = np.clip((rad - rr) / 1.6 + .5, 0, 1).astype(np.float32)
+                self.irises.append((iris, a))
+        f = self.white.copy()
+        T = np.float32([[1, 0, mv[0]], [0, 1, mv[1]]])
+        for iris, a in self.irises:
+            i_, a_ = (cv2.warpAffine(v, T, (self.w, self.h), flags=cv2.INTER_LINEAR) for v in (iris, a))
+            f = f * (1 - a_[..., None]) + i_ * a_[..., None]
+        return f
+
+    def fill(self, f, shapes, ball, dark=0.0):
+        """Puts the eyeball in the opening between the lids, shaded by the upper lid."""
+        e = self.eye_w
+        for u, l_ in shapes:
+            if np.max(l_[:, 1] - u[:, 1]) < 1.5:
+                continue
+            m = self.poly(np.concatenate([u, l_[::-1]]), .7)[..., None]
+            o = np.argsort(u[:, 0])
+            sh = 1 - (.20 + dark) * np.exp(-np.maximum(self.gy - np.interp(self.gx[0], u[o, 0], u[o, 1])[None], 0) / (e * .07))
+            f = f * (1 - m) + ball * sh[..., None] * m
+        return f
+
+    def gaze(self, dx, dy, lids=0.0, brow=0.0):
+        """Looks (dx, dy) eye widths away; lids and brows follow a little."""
+        B, e = self.B, self.eye_w
+        ids, dst, shapes = [], [], []
+        mv = np.array([dx, dy]) * e
+        arch = np.sin(np.linspace(0, np.pi, 9))[:, None]
+        for up, lo in (LID_R, LID_L):
+            u = B[up] + np.array([mv[0] * .05, mv[1] * .45 - lids * e])[None] * arch
+            l_ = B[lo] + np.array([0, mv[1] * .15 + lids * e * .3])[None] * arch
+            shapes.append((u, l_))
+            ids += up[1:-1] + lo[1:-1]
+            dst += list(u[1:-1]) + list(l_[1:-1])
+        for i in BROWS:
+            ids.append(i)
+            dst.append(B[i] + [0, -brow * e])
+        f = self.take(self.base, self.field(ids, np.array(dst), B[ids], hold=[33, 133, 362, 263, 168, 6, 195, 1]))
+        return self.fill(f, shapes, self.eyeball(mv))
+
+    def lids(self, k):
+        """k: 0 open .. 1 closed. The closed lid is uncovered from the top down, its lashes
+        riding on the edge; the eyeball and everything around stay where they are."""
+        B, C, e = self.B, self.LC, self.eye_w
+        if k >= .999:
+            return self.closed.copy()
+        f, col = self.base.copy(), self.gx[0]
+        skin = np.median(self.base[int(B[50][1]) - 4:int(B[50][1]) + 5, int(B[50][0]) - 4:int(B[50][0]) + 5])
+        for up, _ in (LID_R, LID_L):
+            edge = lambda P: np.interp(col, np.sort(P[up][:, 0]), P[up][np.argsort(P[up][:, 0]), 1])[None]
+            b, c = edge(B), edge(C)
+            u = b + (c - b) * k
+            x0, x1 = np.sort(B[[up[0], up[-1]], 0])
+            near = ease(0, 1, (self.gx - x0 + e * .30) / (e * .22)) * ease(0, 1, (x1 + e * .30 - self.gx) / (e * .22))
+            near = near * ease(0, 1, (self.gy - b + e * .75) / (e * .2))
+            # lid skin above the edge; the fold over it settles in gradually
+            on = np.clip((u - self.gy) / 1.4 + .5, 0, 1) * np.where(self.gy > b, 1, float(ease(0, .5, np.float32(k))))
+            w = (near * on)[..., None].astype(np.float32)
+            f = f * (1 - w) + self.closed * w
+            # shadow of the lid on the eye
+            sh = .30 * k * np.exp(-np.maximum(self.gy - u, 0) / (e * .08)) * (self.gy > u) * near
+            f = f * (1 - sh[..., None])
+            # lashes of the closed eye, moved up to the edge
+            ly = (self.gy + (c - u)).astype(np.float32)
+            lash = cv2.remap(self.closed, self.gx, ly, cv2.INTER_LINEAR)
+            dark = np.clip((skin * .60 - lash.mean(2)) / 40, 0, 1)
+            band = ease(0, 1, (self.gy - u + e * .10) / (e * .05)) * ease(0, 1, (u + e * .20 - self.gy) / (e * .08))
+            g = (near * band * dark * float(ease(.05, .35, np.float32(k))))[..., None]
+            f = f * (1 - g) + lash * g
+        return f
+
+
 def rig(folder):
     """-> (sheet RGBA uint8, still RGBA uint8, data for the game)"""
-    P, alpha, R, masks = load(folder)
+    P, alpha, R, M, raw, closed = load(folder)
     base = P["base"]
     gx, gy = np.meshgrid(np.arange(S, dtype=np.float32), np.arange(S, dtype=np.float32))
     back, fa, solid, rin, ycut = cut_out(base, alpha, R)
-    if masks:
-        eyes, faces = masks
-        eye = eyes["closed"]
-        faces = {n: f * (1 - np.maximum(eye, eyes.get(n, eye))) for n, f in faces.items()}
-    else:
-        eye = np.maximum(region(P["closed"], base, 11), region(P["left"], base, 11))
-        # only the eyes: the brows belong to the smile. The glance changes nothing but the irises
-        d = cv2.GaussianBlur(np.abs(P["left"] - base).max(2), (0, 0), 2) * (eye > .3)
-        iy, ix = np.where(d > max(14, d.max() * .5))
-        gap = max(40.0, float(np.percentile(ix, 95) - np.percentile(ix, 5)))
-        mid = np.polyval(np.polyfit(ix, iy, 1), gx) if len(ix) > 30 else np.full_like(gx, iy.mean())
-        eye = (eye * ease(-gap * .36, -gap * .24, gy - mid) * (1 - ease(gap * .30, gap * .42, gy - mid))).astype(np.float32)
-        face = region(P["wide"], base, 17) * (1 - eye)
-        eyes, faces = {n: eye for n in ("half", "closed", "left")}, {n: face for n in ("smile", "wide")}
-    ys, xs = np.where(eye > .6)
-    ex, ey, ew = (xs.min() + xs.max()) / 2, ys.mean(), xs.max() - xs.min()
-    gray = lambda p: cv2.cvtColor(p.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
-    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
-
-    def morph(a, b, k):
-        """Pose a turning into b: shapes travel instead of fading."""
-        k = float(k)
-        f = lambda u, v: cv2.GaussianBlur(dis.calc(gray(P[u]), gray(P[v]), None), (0, 0), 1.6)
-        ab, ba = f(a, b), f(b, a)
-        A = cv2.remap(P[a], gx + ba[..., 0] * k, gy + ba[..., 1] * k, cv2.INTER_LINEAR)
-        B = cv2.remap(P[b], gx + ab[..., 0] * (1 - k), gy + ab[..., 1] * (1 - k), cv2.INTER_LINEAR)
-        return A * (1 - k) + B * k
-
-    steps = lambda a, b, n: [morph(a, b, (i + 1) / n) for i in range(n)]
+    F = Face(raw, closed)
+    B, L = F.B, F.L
+    small = lambda p: cv2.warpAffine(p, M, (S, S), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
+    b0 = small(F.base)
+    lerp = lambda a, b, k: a + (b - a) * k
     eye_p, face_p, eye_seq, face_seq = [], [], {}, {}
 
-    def add(name, patches, mask, seq, store):
-        seq[name] = [len(store), len(patches)]
-        store += [(p, mask) for p in patches]
-    add("lid", steps("base", "half", 3) + steps("half", "closed", 4), eyes["closed"], eye_seq, eye_p)
-    add("left", steps("base", "left", LOOK), eyes["left"], eye_seq, eye_p)
-    add("grin", steps("base", "smile", 3) + steps("smile", "wide", 6), faces["wide"], face_seq, face_p)
-    if "right" in P:
-        add("right", steps("base", "right", LOOK), eyes["right"], eye_seq, eye_p)
-    if "up" in P:
-        add("up", steps("base", "up", LOOK), eyes["up"], eye_seq, eye_p)
-    if "surprise" in P:
-        k = steps("base", "surprise", LOOK)
-        add("surprise", k, eyes["surprise"], eye_seq, eye_p)
-        add("surprise", k, faces["surprise"], face_seq, face_p)
-    if "laugh" in P:
-        k = steps("base", "laugh", LOOK)
-        add("laugh", k, eyes["laugh"], eye_seq, eye_p)
-        add("laugh", steps("wide", "laugh", LOOK), faces["laugh"], face_seq, face_p)
+    def add(name, pics, seq, store):
+        seq[name] = [len(store), len(pics)]
+        store += [small(p) for p in pics]
+    # how far this character's own glances go
+    def reach(n, lim):
+        v = ((L[n][[468, 473]] - L[n][[33, 263]]) - (B[[468, 473]] - B[[33, 263]])).mean(0) / F.eye_w
+        return np.clip(v, -lim, lim)
+    gl = reach("left", .24)
+    gl[0] = min(gl[0], -.14)
+    gr = reach("right", .24) if "right" in raw else -gl
+    gr[0] = max(gr[0], .14)
+    seq = lambda n: [(i + 1) / n for i in range(n)]
+    add("lid", [F.lids(k) for k in seq(7)], eye_seq, eye_p)
+    add("left", [F.gaze(gl[0] * k, gl[1] * k * .5) for k in seq(4)], eye_seq, eye_p)
+    add("right", [F.gaze(gr[0] * k, gr[1] * k * .5) for k in seq(4)], eye_seq, eye_p)
+    add("up", [F.gaze(.06 * k, -.13 * k, .03 * k, .09 * k) for k in seq(4)], eye_seq, eye_p)
+    add("down", [F.gaze(0, .10 * k, -.07 * k, -.02 * k) for k in seq(4)], eye_seq, eye_p)
+    add("surprise", [F.gaze(0, -.02 * k, .075 * k, .17 * k) for k in seq(5)], eye_seq, eye_p)
+    add("laugh", [F.lids(.60 * k) for k in seq(5)], eye_seq, eye_p)
+    # a closed smile first, then the lips part
+    way = lambda k: lerp(B, L["smile"], k / .4) if k <= .4 else lerp(L["smile"], L["wide"], (k - .4) / .6)
+    calm = B + (L["smile"] - B)
+    corners = [61, 291, 78, 308]
+    if np.linalg.norm(calm[61] - calm[291]) < np.linalg.norm(B[61] - B[291]) * 1.03:     # hardly a smile: help it
+        L["smile"] = lerp(B, L["wide"], .45)
+        for a, b in zip(LIP_IN[0][1:-1], LIP_IN[1][1:-1]):                               # but keep it closed
+            mid = (L["smile"][a] + L["smile"][b]) / 2
+            dy = (L["smile"][b] - L["smile"][a]) / 2 - (B[b] - B[a]) / 2
+            L["smile"][a], L["smile"][b] = mid - (B[b] - B[a]) / 2, mid + (B[b] - B[a]) / 2
+        for i in (0, 37, 39, 267, 269, 40, 270):
+            L["smile"][i][1] += abs(dy[1]) * .5
+        for i in (17, 84, 181, 314, 405, 91, 321):
+            L["smile"][i][1] -= abs(dy[1]) * .8
+    add("grin", [F.mouth(way(k), "wide" if k > .4 else None) for k in seq(10)], face_seq, face_p)
+    if "surprise" in raw:
+        add("surprise", [F.mouth(lerp(B, L["surprise"], k), "surprise") for k in seq(5)], face_seq, face_p)
+    if "laugh" in raw:
+        add("laugh", [F.mouth(lerp(L["wide"], L["laugh"], k), "laugh" if k > .5 else "wide") for k in seq(5)], face_seq, face_p)
+
+    # masks: exactly what moved, faded out at the border (the texture is the same, so no seam)
+    def moved(store, g):
+        d = np.max([np.abs(p - b0).max(2) for p in store], 0)
+        k = cv2.dilate((cv2.GaussianBlur(d, (0, 0), 1.2) > 6).astype(np.uint8), np.ones((g, g)))
+        return cv2.GaussianBlur(cv2.morphologyEx(k, cv2.MORPH_CLOSE, np.ones((9, 9))).astype(np.float32), (0, 0), g / 4)
+    BS = B @ M[:, :2].T + M[:, 2]
+    line = (np.mean(BS[[145, 374]], 0)[1] + BS[1][1] * .35) / 1.35           # eyes above, smile below
+    slope = (BS[374][1] - BS[145][1]) / (BS[374][0] - BS[145][0])
+    ly = line + (gx - BS[[145, 374], 0].mean()) * slope
+    cut = ease(-5, 5, gy - ly)
+    es = F.eye_w * M[0, 0]
+    ex_, ey_ = BS[[33, 133, 362, 263]].mean(0)
+    half = (BS[263][0] - BS[33][0]) / 2
+    room = 1 - ease(.86, 1.0, np.maximum(np.abs(gx - ex_) / (half + es * .62), np.abs(gy - ey_ + es * .22 - (gx - ex_) * slope) / (es * 1.05)))
+    oval = np.zeros((S, S), np.uint8)
+    cv2.fillPoly(oval, [np.round((F.fixed[:36] / 1 @ M[:, :2].T + M[:, 2])).astype(np.int32)], 255)
+    oval = cv2.GaussianBlur(cv2.erode(oval, np.ones((7, 7))).astype(np.float32) / 255, (0, 0), 3)
+    em, fm = moved(eye_p, 9) * (1 - cut) * room, moved(face_p, 9) * cut * oval
 
     def box(m):
         y, x = np.where(m > .01)
-        return [int(x.min()) - 2, int(y.min()) - 2, int(x.max()) + 3 - int(x.min()) + 2, int(y.max()) + 3 - int(y.min()) + 2]
-    eb, fb = box(np.max([m for _, m in eye_p], 0)), box(np.max([m for _, m in face_p], 0))
-    width = max(1536, GRIN * fb[2]) if len(face_p) == GRIN and GRIN * fb[2] <= 1800 else 1536
-    if len(eye_p) > LID + LOOK:
-        width = 2048
-    fcols = width // fb[2]
-    frows = -(-len(face_p) // fcols)
-    H = S + frows * fb[3]
+        return [max(0, int(x.min()) - 2), max(0, int(y.min()) - 2), int(x.max() - x.min()) + 5, int(y.max() - y.min()) + 5]
+    eb, fb = box(em), box(fm)
+    width = 2048
+    ecols, fcols = (width - 2 * S) // eb[2], width // fb[2]
+    erows = -(-len(eye_p) // ecols)
+    top = max(S, erows * eb[3])
+    H = top + -(-len(face_p) // fcols) * fb[3]
     sheet = np.zeros((H, width, 4), np.uint8)
 
     def put(x, y, rgb, a):
@@ -336,16 +544,15 @@ def rig(folder):
         sheet[y:y + h, x:x + w, 3] = (a * 255).clip(0, 255)
     put(0, 0, base, fa)
     put(S, 0, back, np.clip(R + .5 - np.hypot(gx - (S - 1) / 2, gy - (S - 1) / 2), 0, 1))
-    ecols = (width - 2 * S) // eb[2]
-    if -(-len(eye_p) // ecols) * eb[3] > S:
-        raise SystemExit("%s: the eyes change too large an area" % folder)
     sl = lambda p, b: p[b[1]:b[1] + b[3], b[0]:b[0] + b[2]]
-    for i, (p, eye) in enumerate(eye_p):
-        put(1024 + i % ecols * eb[2], i // ecols * eb[3], sl(p, eb), sl(eye, eb))
-    for i, (p, face) in enumerate(face_p):
-        put(i % fcols * fb[2], S + i // fcols * fb[3], sl(p, fb), sl(face, fb))
+    for i, p in enumerate(eye_p):
+        put(2 * S + i % ecols * eb[2], i // ecols * eb[3], sl(p, eb), sl(em, eb))
+    for i, p in enumerate(face_p):
+        put(i % fcols * fb[2], top + i // fcols * fb[3], sl(p, fb), sl(fm, fb))
     still = np.dstack([base.clip(0, 255), alpha * 255]).astype(np.uint8)
-    data = {"size": S, "sheet": [width, H], "eye": eb, "eye_cols": ecols, "face": fb, "face_cols": fcols,
-            "lid": LID, "look": LOOK, "grin": GRIN, "eye_seq": eye_seq, "face_seq": face_seq, "ring": round(rin, 1), "over": ycut,
-            "eyes": [round(float(ex), 1), round(float(ey), 1), int(ew)]}
+    ex, ey = BS[[33, 133, 362, 263]].mean(0)
+    data = {"v": 2, "size": S, "sheet": [width, H], "top": top, "eye": eb, "eye_cols": ecols, "face": fb, "face_cols": fcols,
+            "lid": 7, "look": 4, "grin": 10, "eye_seq": eye_seq, "face_seq": face_seq, "ring": round(rin, 1), "over": ycut,
+            "eyes": [round(float(ex), 1), round(float(ey), 1), int(BS[263][0] - BS[33][0])],
+            "chin": round(float(BS[152][1]), 1)}
     return sheet, still, data
