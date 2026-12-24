@@ -1,0 +1,32 @@
+{
+  "id": "northprincess",
+  "name": {
+    "en": "Northern Princess",
+    "ar": "أميرة الشمال",
+    "es": "Princesa del Norte",
+    "fr": "Princesse du Nord",
+    "de": "Prinzessin des Nordens",
+    "pt": "Princesa do Norte",
+    "it": "Principessa del Nord",
+    "ru": "Северная принцесса",
+    "tr": "Kuzey Prensesi",
+    "id": "Putri Utara",
+    "zh": "北境公主",
+    "ja": "北の王女",
+    "ko": "북방의 공주",
+    "hi": "उत्तर की राजकुमारी"
+  },
+  "price": 2200,
+  "earn": [
+    {
+      "world": 5,
+      "stars": 540,
+      "hours": 12
+    },
+    {
+      "streak": 75,
+      "perfect": 60,
+      "hours": 12
+    }
+  ]
+}

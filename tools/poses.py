@@ -188,6 +188,13 @@ def cut_out(base, alpha, R):
     r = np.hypot(gx - c, gy - c)
     hsv = cv2.cvtColor(base.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2HSV)
     sky = ((hsv[..., 0] > 84) & (hsv[..., 0] < 116) & (hsv[..., 1] > 90) & (hsv[..., 2] > 125)).astype(np.uint8)
+    # a paler sky (haze, clouds) counts too where it is joined to the blue one
+    pale = ((hsv[..., 0] > 90) & (hsv[..., 0] < 125) & (hsv[..., 1] > 14) & (hsv[..., 2] > 150) & (r < R)).astype(np.uint8)
+    pale = cv2.morphologyEx(pale, cv2.MORPH_OPEN, np.ones((3, 3)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(pale | sky)
+    for i in range(1, n):
+        if st[i][4] > 1200 and sky[lab == i].mean() > .15:
+            sky[lab == i] = 1
     # inner radius of the ring: where the sky stops, going out
     rim = [r[(sky > 0) & (np.abs(np.arctan2(gy - c, gx - c) - a) < .05)] for a in np.linspace(-.6, .2, 12)]
     rin = float(np.median([np.percentile(v, 99.5) for v in rim if len(v) > 30]))
@@ -240,7 +247,11 @@ def cut_out(base, alpha, R):
     mx = ((np.arctan2(gy - c, gx - c) + np.pi) / (2 * np.pi) * NA).astype(np.float32)
     my = ((r - rad[0]) * 2).astype(np.float32)
     ring = cv2.remap(np.concatenate([un, un[:, :2]], 1), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    behind = cv2.GaussianBlur(cv2.dilate(fg, np.ones((15, 15))).astype(np.float32), (0, 0), 1.5)[..., None]
+    # single hairs that stayed with the sky would hang in the air when the head moves
+    b8 = base.clip(0, 255).astype(np.uint8)
+    wisp = (np.abs(b8.astype(np.int16) - cv2.medianBlur(b8, 15)).max(2) > 7) & (cv2.dilate(fg, np.ones((61, 61))) > 0) & (r < rin - 5)
+    wisp = cv2.dilate(wisp.astype(np.uint8), np.ones((5, 5)))
+    behind = cv2.GaussianBlur((cv2.dilate(fg, np.ones((15, 15))) | wisp).astype(np.float32), (0, 0), 1.5)[..., None]
     k = ease(rin - 4, rin - 1, r)[..., None]
     back = back * (1 - behind) + (skyfit * (1 - k) + ring * k) * behind
     # a little sky around the character is harmless (it moves over the same sky), gold is not

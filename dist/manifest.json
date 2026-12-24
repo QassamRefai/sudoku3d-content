@@ -98,6 +98,54 @@
    ]
   },
   {
+   "id": "x_northprincess",
+   "kind": "anim",
+   "name": {
+    "en": "Northern Princess",
+    "ar": "أميرة الشمال",
+    "es": "Princesa del Norte",
+    "fr": "Princesse du Nord",
+    "de": "Prinzessin des Nordens",
+    "pt": "Princesa do Norte",
+    "it": "Principessa del Nord",
+    "ru": "Северная принцесса",
+    "tr": "Kuzey Prensesi",
+    "id": "Putri Utara",
+    "zh": "北境公主",
+    "ja": "北の王女",
+    "ko": "북방의 공주",
+    "hi": "उत्तर की राजकुमारी"
+   },
+   "price": 2200,
+   "items": [
+    "x_northprincess"
+   ],
+   "cover": {
+    "path": "covers/x_northprincess-7239e4918a.webp",
+    "size": 14368,
+    "sha256": "7239e4918af71ffb3b38a7e466d612879575cb86fc70e4e8c7e872091bd1e3e4"
+   },
+   "file": {
+    "path": "packs/x_northprincess-59367bbdae.zip",
+    "size": 326650,
+    "sha256": "59367bbdae3f11f097a1ae54a607fbc5f09885c954b59c178094a262cae67b55"
+   },
+   "auto": true,
+   "src": "rig21-378a0206c07f697134efc19bbdcf675d500af4a2e8d3a8457e7ccf40aedf36f198cbb0e0",
+   "earn": [
+    {
+     "world": 5,
+     "stars": 540,
+     "hours": 12
+    },
+    {
+     "streak": 75,
+     "perfect": 60,
+     "hours": 12
+    }
+   ]
+  },
+  {
    "id": "x_stargazer",
    "kind": "anim",
    "name": {
