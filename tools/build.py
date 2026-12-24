@@ -162,13 +162,14 @@ def build_anim(folder, info):
     import numpy as np
     if os.path.isdir(os.path.join(folder, "poses")):
         import poses
-        fr, base = poses.frames(os.path.join(folder, "poses"))
-        n = src = len(fr)
-    else:
-        cols, rows = info.get("grid", [6, 4])
-        fr = anim_frames(os.path.join(folder, "sheet.png"), cols, rows, bool(info.get("smooth", True)))
-        n, src = len(fr), cols * rows
-        base = info.get("ms", 110)
+        sheet, still, data = poses.rig(os.path.join(folder, "poses"))
+        still = Image.fromarray(still, "RGBA")
+        return [("sheet.webp", webp(Image.fromarray(sheet, "RGBA"), 92)), ("still.webp", webp(still.resize((MAXPX, MAXPX), Image.LANCZOS), 92)),
+                ("anim.json", json.dumps({"rig": data}, separators=(",", ":")).encode())], still
+    cols, rows = info.get("grid", [6, 4])
+    fr = anim_frames(os.path.join(folder, "sheet.png"), cols, rows, bool(info.get("smooth", True)))
+    n, src = len(fr), cols * rows
+    base = info.get("ms", 110)
     ms = [int(v) for v in base] if isinstance(base, list) else [int(base)] * src
     if len(ms) != src:
         raise SystemExit("%s: 'ms' needs %d numbers, one per frame" % (folder, src))
@@ -232,7 +233,7 @@ def main():
             if isinstance(name, str):
                 name = {"en": name}
             name.setdefault("en", re.sub(r"[_\-]+", " ", d).strip().title())
-            h = source_hash(folder, pics) + sha(json.dumps([info.get("grid"), info.get("ms"), info.get("smooth", True)]).encode())[:8]
+            h = ("rig2-" if posed else "") + source_hash(folder, pics) + sha(json.dumps([info.get("grid"), info.get("ms"), info.get("smooth", True)]).encode())[:8]
             items = [pid] if kind == "anim" else ["%s_%02d" % (pid, i + 1) for i in range(len(pics))]
             prev = old.get(pid)
             if prev and prev.get("src") == h and all(os.path.exists(os.path.join(DIST, prev[k]["path"])) for k in ("cover", "file")):

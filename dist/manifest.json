@@ -73,17 +73,17 @@
     "x_stargazer"
    ],
    "cover": {
-    "path": "covers/x_stargazer-f172b4647a.webp",
-    "size": 13754,
-    "sha256": "f172b4647a9140ff5dfe9b69a1de2847609718b25204836e1840d90c904e7f47"
+    "path": "covers/x_stargazer-cfc613bde8.webp",
+    "size": 13908,
+    "sha256": "cfc613bde8e5a84e7814695d1c64db0c0650d511f9209aa4b1aa621c49c90076"
    },
    "file": {
-    "path": "packs/x_stargazer-8cd9cae602.zip",
-    "size": 1227894,
-    "sha256": "8cd9cae602d82e39c629841179752de8494cb3d8f58c4924caff5e03fa9bdf6e"
+    "path": "packs/x_stargazer-a6a87d0d40.zip",
+    "size": 262801,
+    "sha256": "a6a87d0d40f640dc0997bd65b1bbca100754a84aaee5dfd7bb8f153de91b302e"
    },
    "auto": true,
-   "src": "d371143ad97f4ebfd279e917aa8ba7cbb6baff05bf2d87e3f38c87dbc579c2d698cbb0e0",
+   "src": "rig2-d371143ad97f4ebfd279e917aa8ba7cbb6baff05bf2d87e3f38c87dbc579c2d698cbb0e0",
    "earn": [
     {
      "world": 6,
