@@ -1,0 +1,32 @@
+{
+  "id": "stargazer",
+  "name": {
+    "en": "Stargazer",
+    "ar": "راصد النجوم",
+    "es": "Observador de estrellas",
+    "fr": "Observateur d'étoiles",
+    "de": "Sterndeuter",
+    "pt": "Observador de estrelas",
+    "it": "Osservatore di stelle",
+    "ru": "Звездочёт",
+    "tr": "Yıldız Gözlemcisi",
+    "id": "Pengamat Bintang",
+    "zh": "观星者",
+    "ja": "星を読む者",
+    "ko": "별 관측자",
+    "hi": "तारा दर्शक"
+  },
+  "price": 2200,
+  "earn": [
+    {
+      "world": 6,
+      "stars": 580,
+      "hours": 15
+    },
+    {
+      "streak": 90,
+      "perfect": 80,
+      "hours": 15
+    }
+  ]
+}

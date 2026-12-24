@@ -3,6 +3,7 @@
 
   packs/<folder>/*.png|jpg|webp      a pack of still pictures
   animated/<folder>/sheet.png        one animated picture (sprite sheet)
+  animated/<folder>/poses/*.jpg      or six poses that tools/poses.py animates
   either folder may hold pack.json   name, price, how it is earned (see README)
 
 dist/manifest.json lists every pack with its size and SHA-256; dist/packs/*.zip
@@ -159,11 +160,15 @@ def anim_frames(path, cols, rows, smooth):
 
 def build_anim(folder, info):
     import numpy as np
-    cols, rows = info.get("grid", [6, 4])
-    smooth = bool(info.get("smooth", True))
-    fr = anim_frames(os.path.join(folder, "sheet.png"), cols, rows, smooth)
-    n, src = len(fr), cols * rows
-    base = info.get("ms", 110)
+    if os.path.isdir(os.path.join(folder, "poses")):
+        import poses
+        fr, base = poses.frames(os.path.join(folder, "poses"))
+        n = src = len(fr)
+    else:
+        cols, rows = info.get("grid", [6, 4])
+        fr = anim_frames(os.path.join(folder, "sheet.png"), cols, rows, bool(info.get("smooth", True)))
+        n, src = len(fr), cols * rows
+        base = info.get("ms", 110)
     ms = [int(v) for v in base] if isinstance(base, list) else [int(base)] * src
     if len(ms) != src:
         raise SystemExit("%s: 'ms' needs %d numbers, one per frame" % (folder, src))
@@ -206,6 +211,9 @@ def main():
                 continue
             files = [f for f in os.listdir(folder) if not f.startswith(".")]
             pics = sorted((f for f in files if f.lower().endswith(IMG)), key=natural)
+            posed = kind == "anim" and "poses" in files
+            if posed:
+                pics = sorted("poses/" + f for f in os.listdir(os.path.join(folder, "poses")) if f.lower().endswith(IMG))
             if not pics:
                 continue
             info = {}
@@ -218,7 +226,7 @@ def main():
             if pid in seen:
                 raise SystemExit("two packs have the id " + pid)
             seen.add(pid)
-            if kind == "anim" and "sheet.png" not in files:
+            if kind == "anim" and not posed and "sheet.png" not in files:
                 raise SystemExit("%s/%s: the picture must be called sheet.png" % (base, d))
             name = info.get("name", {})
             if isinstance(name, str):
