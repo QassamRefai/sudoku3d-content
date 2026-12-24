@@ -1,0 +1,32 @@
+{
+  "id": "throneregent",
+  "name": {
+    "en": "Throne Regent",
+    "ar": "وصية العرش",
+    "es": "Regente del Trono",
+    "fr": "Régente du Trône",
+    "de": "Regentin des Throns",
+    "pt": "Regente do Trono",
+    "it": "Reggente del Trono",
+    "ru": "Регентша престола",
+    "tr": "Taht Naibesi",
+    "id": "Wali Takhta",
+    "zh": "王座摄政",
+    "ja": "王座の摂政",
+    "ko": "왕좌의 섭정",
+    "hi": "सिंहासन की संरक्षिका"
+  },
+  "price": 2200,
+  "earn": [
+    {
+      "world": 8,
+      "stars": 780,
+      "hours": 25
+    },
+    {
+      "streak": 150,
+      "perfect": 120,
+      "hours": 25
+    }
+  ]
+}

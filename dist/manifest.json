@@ -192,6 +192,54 @@
      "hours": 15
     }
    ]
+  },
+  {
+   "id": "x_throneregent",
+   "kind": "anim",
+   "name": {
+    "en": "Throne Regent",
+    "ar": "وصية العرش",
+    "es": "Regente del Trono",
+    "fr": "Régente du Trône",
+    "de": "Regentin des Throns",
+    "pt": "Regente do Trono",
+    "it": "Reggente del Trono",
+    "ru": "Регентша престола",
+    "tr": "Taht Naibesi",
+    "id": "Wali Takhta",
+    "zh": "王座摄政",
+    "ja": "王座の摂政",
+    "ko": "왕좌의 섭정",
+    "hi": "सिंहासन की संरक्षिका"
+   },
+   "price": 2200,
+   "items": [
+    "x_throneregent"
+   ],
+   "cover": {
+    "path": "covers/x_throneregent-49b9964ad1.webp",
+    "size": 14388,
+    "sha256": "49b9964ad12153e7ed67d683d73f63521a31fb811d5326947ec289f8e6633bbc"
+   },
+   "file": {
+    "path": "packs/x_throneregent-6fd287f9f2.zip",
+    "size": 359744,
+    "sha256": "6fd287f9f2ba709754d43d2b1cce2eba9baaf4a4abe17e37cd2630c0692ddce6"
+   },
+   "auto": true,
+   "src": "rig21-8321261206a815fde21eed5c6eec91408363765fd7ec2a19ff2540ae981f6af598cbb0e0",
+   "earn": [
+    {
+     "world": 8,
+     "stars": 780,
+     "hours": 25
+    },
+    {
+     "streak": 150,
+     "perfect": 120,
+     "hours": 25
+    }
+   ]
   }
  ]
 }
