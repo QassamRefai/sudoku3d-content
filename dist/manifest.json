@@ -47,6 +47,11 @@
      "perfect": 50,
      "hours": 10
     }
+   ],
+   "goals": [
+    {
+     "killer": 40
+    }
    ]
   },
   {
@@ -94,6 +99,11 @@
      "streak": 85,
      "perfect": 70,
      "hours": 14
+    }
+   ],
+   "goals": [
+    {
+     "perfect": 75
     }
    ]
   },
@@ -143,6 +153,14 @@
      "perfect": 100,
      "hours": 20
     }
+   ],
+   "goals": [
+    {
+     "hours": 60
+    },
+    {
+     "streak": 150
+    }
    ]
   },
   {
@@ -190,6 +208,11 @@
      "streak": 75,
      "perfect": 60,
      "hours": 12
+    }
+   ],
+   "goals": [
+    {
+     "streak": 45
     }
    ]
   },
@@ -239,6 +262,11 @@
      "perfect": 85,
      "hours": 16
     }
+   ],
+   "goals": [
+    {
+     "top": 40
+    }
    ]
   },
   {
@@ -286,6 +314,11 @@
      "streak": 110,
      "perfect": 90,
      "hours": 18
+    }
+   ],
+   "goals": [
+    {
+     "duel": 100
     }
    ]
   },
@@ -335,6 +368,12 @@
      "perfect": 45,
      "hours": 9
     }
+   ],
+   "goals": [
+    {
+     "world": 4,
+     "stars": 400
+    }
    ]
   },
   {
@@ -383,6 +422,11 @@
      "perfect": 80,
      "hours": 15
     }
+   ],
+   "goals": [
+    {
+     "stars": 600
+    }
    ]
   },
   {
@@ -430,6 +474,13 @@
      "streak": 150,
      "perfect": 120,
      "hours": 25
+    }
+   ],
+   "goals": [
+    {
+     "world": 7,
+     "stars": 780,
+     "perfect": 150
     }
    ]
   }

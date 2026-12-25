@@ -251,12 +251,14 @@ def main():
                 print("built %s: %d picture(s), %.0f KB" % (pid, len(items), len(z) / 1024))
             p = {"id": pid, "kind": kind, "name": name, "price": int(info.get("price", 0)), "items": items,
                  "cover": cover, "file": file, "auto": bool(info.get("auto", file["size"] <= AUTO_MAX)), "src": h}
-            if info.get("earn"):
-                ways = info["earn"] if isinstance(info["earn"], list) else [info["earn"]]
+            for key in ("earn", "goals"):
+                if not info.get(key):
+                    continue
+                ways = info[key] if isinstance(info[key], list) else [info[key]]
                 for w in ways:   # the game has 7 worlds of 40 stages, 3 stars each
                     if int(w.get("world", 0)) > 7 or int(w.get("stars", 0)) > 840:
-                        raise SystemExit("%s/%s: earn asks for more than the game has (7 worlds, 840 stars)" % (base, d))
-                p["earn"] = info["earn"]
+                        raise SystemExit("%s/%s: %s asks for more than the game has (7 worlds, 840 stars)" % (base, d, key))
+                p[key] = info[key]
             packs.append(p)
     os.makedirs(DIST, exist_ok=True)
     json.dump({"format": 1, "packs": packs}, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

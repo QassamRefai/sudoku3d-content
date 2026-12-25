@@ -18,15 +18,10 @@
   },
   "price": 2200,
   "earn": [
-    {
-      "world": 7,
-      "stars": 640,
-      "hours": 18
-    },
-    {
-      "streak": 110,
-      "perfect": 90,
-      "hours": 18
-    }
+    { "world": 7, "stars": 640, "hours": 18 },
+    { "streak": 110, "perfect": 90, "hours": 18 }
+  ],
+  "goals": [
+    { "duel": 100 }
   ]
 }

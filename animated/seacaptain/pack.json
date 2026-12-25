@@ -18,15 +18,10 @@
   },
   "price": 2200,
   "earn": [
-    {
-      "world": 4,
-      "stars": 420,
-      "hours": 9
-    },
-    {
-      "streak": 50,
-      "perfect": 45,
-      "hours": 9
-    }
+    { "world": 4, "stars": 420, "hours": 9 },
+    { "streak": 50, "perfect": 45, "hours": 9 }
+  ],
+  "goals": [
+    { "world": 4, "stars": 400 }
   ]
 }
