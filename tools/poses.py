@@ -13,6 +13,7 @@ import os
 import cv2
 import numpy as np
 
+SMILE, LAUGH = .64, .76      # how far the mouth goes towards the "wide" picture
 NAMES = ["base", "half", "closed", "left", "smile", "wide"]
 MORE = ["right", "up", "surprise", "laugh"]
 FEEL = ["smirk", "sad", "firm", "kiss"]     # brows, lids and mouth together
@@ -797,12 +798,13 @@ def rig(folder):
         if not parted:
             f = done(f, "smile", way(k), ease(.05, .4, np.float32(k)) * (1 - ease(.4, .7, np.float32(k))))
         return done(f, "wide", way(k), ease(.5, 1, np.float32(k)))
-    add("grin", [grin(k) for k in seq(10)], face_seq, face_p)
+    # the smile stops well before the whole row of teeth of the "wide" picture; a laugh goes
+    # only a little further, its eyes do the rest
+    add("grin", [grin(k if k <= .4 else lerp(.4, SMILE, (k - .4) / .6)) for k in seq(10)], face_seq, face_p)
     if "surprise" in raw:
         add("surprise", [done(F.mouth(lerp(B, L["surprise"], k), "surprise"), "surprise", lerp(B, L["surprise"], k), ease(.2, 1, np.float32(k))) for k in seq(5)], face_seq, face_p)
     if "laugh" in raw:
-        add("laugh", [done(done(F.mouth(lerp(L["wide"], L["laugh"], k), "laugh" if k > .5 else "wide"), "wide", lerp(L["wide"], L["laugh"], k), k < .9),
-                       "laugh", lerp(L["wide"], L["laugh"], k), ease(0, 1, np.float32(k))) for k in seq(5)], face_seq, face_p)
+        add("laugh", [grin(lerp(SMILE, LAUGH, k)) for k in seq(5)], face_seq, face_p)
 
     for n in [n for n in FEEL if n in raw]:
         if n != "kiss":

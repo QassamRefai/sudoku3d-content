@@ -30,12 +30,12 @@
     "sha256": "5bf540d41c5ac07d30bd20178b0feaf1ff9658a2898a9183f9d7c925152f0e6b"
    },
    "file": {
-    "path": "packs/x_blueprince-3226619bda.zip",
-    "size": 355540,
-    "sha256": "3226619bda9bff1d7bd51a08a916060eb7b15266e163e6019c9ac95a21a7fea0"
+    "path": "packs/x_blueprince-1806f7dd80.zip",
+    "size": 358916,
+    "sha256": "1806f7dd8046bf69fe575b7ec20741f265a15c72a423c618d722e528c3b09fad"
    },
    "auto": true,
-   "src": "rig21-78616d514efe0342d0f82052af4576e1db61de51c9bd1f34be4f4c937d93b65398cbb0e0",
+   "src": "rig22-78616d514efe0342d0f82052af4576e1db61de51c9bd1f34be4f4c937d93b65398cbb0e0",
    "earn": [
     {
      "world": 5,
@@ -78,17 +78,17 @@
     "x_dawnguardian"
    ],
    "cover": {
-    "path": "covers/x_dawnguardian-f521d643ce.webp",
-    "size": 13986,
-    "sha256": "f521d643ce3f8adc3d942604f9197a3aa6cd0c755897ee436f74182b46c98d7c"
+    "path": "covers/x_dawnguardian-513fc9647e.webp",
+    "size": 13960,
+    "sha256": "513fc9647e0e04756a3b8380563009c11d18f01afa426385b70a4db6413df158"
    },
    "file": {
-    "path": "packs/x_dawnguardian-ea47edfce1.zip",
-    "size": 454904,
-    "sha256": "ea47edfce1b510c57eed0a688bbb557b1914da80c6420dad700a2c3435f5b0c9"
+    "path": "packs/x_dawnguardian-816a2a0d03.zip",
+    "size": 453544,
+    "sha256": "816a2a0d033eef505bbbd6e51389338e51a70371c65577f5cd2634f296801f09"
    },
    "auto": true,
-   "src": "rig21-2f89606eab0f0b404b0e5414a849de3b2da3e202c0fc332d4d424d972691a3a398cbb0e0",
+   "src": "rig22-2f89606eab0f0b404b0e5414a849de3b2da3e202c0fc332d4d424d972691a3a398cbb0e0",
    "earn": [
     {
      "world": 6,
@@ -136,12 +136,12 @@
     "sha256": "7cc31f93f97a7b4b0baa7e64ee35262a28c440eb7ac12a8c7c25afe1333ed9c6"
    },
    "file": {
-    "path": "packs/x_desertqueen-1ac3a110db.zip",
-    "size": 408978,
-    "sha256": "1ac3a110db0dfb27156f9fc91baae26a2719a2e547f6c537795ab4e7624de7fb"
+    "path": "packs/x_desertqueen-cc5279cd15.zip",
+    "size": 406294,
+    "sha256": "cc5279cd15bd753ce6cb14886b17788b1e1ecedabcf447e96edfb5a52afabb1e"
    },
    "auto": true,
-   "src": "rig21-3035390ea7a7191be16d867f56907d721fff699752334ace963cc2dd401843ed98cbb0e0",
+   "src": "rig22-3035390ea7a7191be16d867f56907d721fff699752334ace963cc2dd401843ed98cbb0e0",
    "earn": [
     {
      "world": 7,
@@ -192,12 +192,12 @@
     "sha256": "7239e4918af71ffb3b38a7e466d612879575cb86fc70e4e8c7e872091bd1e3e4"
    },
    "file": {
-    "path": "packs/x_northprincess-59367bbdae.zip",
-    "size": 326650,
-    "sha256": "59367bbdae3f11f097a1ae54a607fbc5f09885c954b59c178094a262cae67b55"
+    "path": "packs/x_northprincess-4eab104653.zip",
+    "size": 330544,
+    "sha256": "4eab104653e30cd37035d173976ebe89dbaf7e5aaf5b60518c479891c379729c"
    },
    "auto": true,
-   "src": "rig21-378a0206c07f697134efc19bbdcf675d500af4a2e8d3a8457e7ccf40aedf36f198cbb0e0",
+   "src": "rig22-378a0206c07f697134efc19bbdcf675d500af4a2e8d3a8457e7ccf40aedf36f198cbb0e0",
    "earn": [
     {
      "world": 5,
@@ -240,17 +240,17 @@
     "x_palacejewel"
    ],
    "cover": {
-    "path": "covers/x_palacejewel-5838556ffc.webp",
-    "size": 13268,
-    "sha256": "5838556ffcf050b227ccb64f36bc3ed0c89f1dd66c9b6c29c413bfd0e6369447"
+    "path": "covers/x_palacejewel-0ac1b73048.webp",
+    "size": 13260,
+    "sha256": "0ac1b73048fb2e3b013ef6ec68061d95448f36bd45bfd1f0044cabfd54d69568"
    },
    "file": {
-    "path": "packs/x_palacejewel-7e38a324b0.zip",
-    "size": 504370,
-    "sha256": "7e38a324b0d5fd5cf4a141325a65b1942eaa768d7017015a586bc8af73f5a6ea"
+    "path": "packs/x_palacejewel-1d3720d950.zip",
+    "size": 499356,
+    "sha256": "1d3720d95030ae8e42c33f60abbb11c40fa1781cda6f18780365087a23a73c4f"
    },
    "auto": true,
-   "src": "rig21-8a225f039c4550fca9461aef24a186a3fc354c74f7d5273fc309493e1d0458f998cbb0e0",
+   "src": "rig22-8a225f039c4550fca9461aef24a186a3fc354c74f7d5273fc309493e1d0458f998cbb0e0",
    "earn": [
     {
      "world": 6,
@@ -293,17 +293,17 @@
     "x_redemerald"
    ],
    "cover": {
-    "path": "covers/x_redemerald-80394ad713.webp",
-    "size": 13826,
-    "sha256": "80394ad7134bef61e850917b26e6f8914b31e969c2ceab9e5e7473f1a95b33e7"
+    "path": "covers/x_redemerald-8b772e26fd.webp",
+    "size": 13856,
+    "sha256": "8b772e26fda906bca587d4ba5c3a2086bbe738e4ae49f66ccdb836ef2ff5243c"
    },
    "file": {
-    "path": "packs/x_redemerald-963efbc847.zip",
-    "size": 450376,
-    "sha256": "963efbc847ffd403cc085011e45b4d001465369daf2824a632dd94a3a164e73e"
+    "path": "packs/x_redemerald-03c870eab0.zip",
+    "size": 448280,
+    "sha256": "03c870eab0cb0eeb5c9b7fc968261a48b26adcf34afa78c21dca6a9c1103a982"
    },
    "auto": true,
-   "src": "rig21-1fb73fafafe1ea9385f1f68bd9bdd92d4d2e2fb76f078cb884de09b633b12d6598cbb0e0",
+   "src": "rig22-1fb73fafafe1ea9385f1f68bd9bdd92d4d2e2fb76f078cb884de09b633b12d6598cbb0e0",
    "earn": [
     {
      "world": 7,
@@ -346,17 +346,17 @@
     "x_seacaptain"
    ],
    "cover": {
-    "path": "covers/x_seacaptain-e3049f53a3.webp",
-    "size": 14314,
-    "sha256": "e3049f53a33cd0ae7bd6dc233a75cc23ab79eb468103f3a792b4a7622a982de6"
+    "path": "covers/x_seacaptain-fc152cee06.webp",
+    "size": 14292,
+    "sha256": "fc152cee06a12b7d5e5e04206e7968fa71fb5a04f1060129144f8a7206d74eab"
    },
    "file": {
-    "path": "packs/x_seacaptain-528e4cbf54.zip",
-    "size": 588160,
-    "sha256": "528e4cbf54a6c3a9d38e89e4c55439772a225ff830f033e7fa73f2b144780d7e"
+    "path": "packs/x_seacaptain-23bb734324.zip",
+    "size": 585982,
+    "sha256": "23bb7343242280672e468f801f9d3d3d877bec9b441c959732a0e9f544299b9d"
    },
    "auto": true,
-   "src": "rig21-52de67ba4cfa3b6d1dcf0f33e877e112efe5cad9fc092529453061936f2dba0498cbb0e0",
+   "src": "rig22-52de67ba4cfa3b6d1dcf0f33e877e112efe5cad9fc092529453061936f2dba0498cbb0e0",
    "earn": [
     {
      "world": 4,
@@ -405,12 +405,12 @@
     "sha256": "b49c5ee7ffef1f3fd5591ca6ec16006f6f7eab8d202864b9dafae23da9d10fe9"
    },
    "file": {
-    "path": "packs/x_stargazer-51a5866f38.zip",
-    "size": 300942,
-    "sha256": "51a5866f3825174bc505a688295456b8f3544b6aca7ba90de1bfadb3f22c3241"
+    "path": "packs/x_stargazer-92df1551b4.zip",
+    "size": 302220,
+    "sha256": "92df1551b468db7095a435b8215cc78182083395c72a9e28c736392bf2865468"
    },
    "auto": true,
-   "src": "rig21-d371143ad97f4ebfd279e917aa8ba7cbb6baff05bf2d87e3f38c87dbc579c2d698cbb0e0",
+   "src": "rig22-d371143ad97f4ebfd279e917aa8ba7cbb6baff05bf2d87e3f38c87dbc579c2d698cbb0e0",
    "earn": [
     {
      "world": 6,
@@ -458,12 +458,12 @@
     "sha256": "49b9964ad12153e7ed67d683d73f63521a31fb811d5326947ec289f8e6633bbc"
    },
    "file": {
-    "path": "packs/x_throneregent-6fd287f9f2.zip",
-    "size": 359744,
-    "sha256": "6fd287f9f2ba709754d43d2b1cce2eba9baaf4a4abe17e37cd2630c0692ddce6"
+    "path": "packs/x_throneregent-537079c5e1.zip",
+    "size": 345940,
+    "sha256": "537079c5e1604e3fd0c17c7bc5be366255260ed1ac2862ce06f939e8022a9672"
    },
    "auto": true,
-   "src": "rig21-8321261206a815fde21eed5c6eec91408363765fd7ec2a19ff2540ae981f6af598cbb0e0",
+   "src": "rig22-8321261206a815fde21eed5c6eec91408363765fd7ec2a19ff2540ae981f6af598cbb0e0",
    "earn": [
     {
      "world": 7,
