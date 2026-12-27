@@ -1,5 +1,7 @@
 {
   "id": "throneregent",
+  "sex": "female",
+  "look": "right",
   "name": {
     "en": "Throne Regent",
     "ar": "وصية العرش",

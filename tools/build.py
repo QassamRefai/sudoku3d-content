@@ -198,6 +198,20 @@ def build_anim(folder, info):
 
 
 # ---------------------------------------------------------------- packs
+def people(where, info, items):
+    """Who is on every picture. The game mirrors a character so that it looks into the page, and
+    names its virtual players by it, so a pack without it is refused."""
+    out = {}
+    each = info.get("people", {})
+    for i in items:
+        p = {k: each.get(i, {}).get(k, info.get(k)) for k in ("sex", "look")}
+        if p["sex"] not in ("male", "female") or p["look"] not in ("right", "left", "front"):
+            raise SystemExit('%s: pack.json needs "sex" (male / female) and "look" (right / left / front: the side of the '
+                             'picture the character is turned to) for %s' % (where, i))
+        out[i] = p
+    return out
+
+
 def main():
     old = {}
     mp = os.path.join(DIST, "manifest.json")
@@ -251,6 +265,7 @@ def main():
                 print("built %s: %d picture(s), %.0f KB" % (pid, len(items), len(z) / 1024))
             p = {"id": pid, "kind": kind, "name": name, "price": int(info.get("price", 0)), "items": items,
                  "cover": cover, "file": file, "auto": bool(info.get("auto", file["size"] <= AUTO_MAX)), "src": h}
+            p["people"] = people(base + "/" + d, info, items)
             for key in ("earn", "goals"):
                 if not info.get(key):
                     continue

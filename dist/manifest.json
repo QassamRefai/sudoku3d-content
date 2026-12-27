@@ -36,6 +36,12 @@
    },
    "auto": true,
    "src": "rig22-78616d514efe0342d0f82052af4576e1db61de51c9bd1f34be4f4c937d93b65398cbb0e0",
+   "people": {
+    "x_blueprince": {
+     "sex": "male",
+     "look": "right"
+    }
+   },
    "earn": [
     {
      "world": 5,
@@ -89,6 +95,12 @@
    },
    "auto": true,
    "src": "rig22-2f89606eab0f0b404b0e5414a849de3b2da3e202c0fc332d4d424d972691a3a398cbb0e0",
+   "people": {
+    "x_dawnguardian": {
+     "sex": "female",
+     "look": "right"
+    }
+   },
    "earn": [
     {
      "world": 6,
@@ -142,6 +154,12 @@
    },
    "auto": true,
    "src": "rig22-3035390ea7a7191be16d867f56907d721fff699752334ace963cc2dd401843ed98cbb0e0",
+   "people": {
+    "x_desertqueen": {
+     "sex": "female",
+     "look": "right"
+    }
+   },
    "earn": [
     {
      "world": 7,
@@ -198,6 +216,12 @@
    },
    "auto": true,
    "src": "rig22-378a0206c07f697134efc19bbdcf675d500af4a2e8d3a8457e7ccf40aedf36f198cbb0e0",
+   "people": {
+    "x_northprincess": {
+     "sex": "female",
+     "look": "left"
+    }
+   },
    "earn": [
     {
      "world": 5,
@@ -251,6 +275,12 @@
    },
    "auto": true,
    "src": "rig22-8a225f039c4550fca9461aef24a186a3fc354c74f7d5273fc309493e1d0458f998cbb0e0",
+   "people": {
+    "x_palacejewel": {
+     "sex": "female",
+     "look": "right"
+    }
+   },
    "earn": [
     {
      "world": 6,
@@ -304,6 +334,12 @@
    },
    "auto": true,
    "src": "rig22-1fb73fafafe1ea9385f1f68bd9bdd92d4d2e2fb76f078cb884de09b633b12d6598cbb0e0",
+   "people": {
+    "x_redemerald": {
+     "sex": "female",
+     "look": "right"
+    }
+   },
    "earn": [
     {
      "world": 7,
@@ -357,6 +393,12 @@
    },
    "auto": true,
    "src": "rig22-52de67ba4cfa3b6d1dcf0f33e877e112efe5cad9fc092529453061936f2dba0498cbb0e0",
+   "people": {
+    "x_seacaptain": {
+     "sex": "male",
+     "look": "right"
+    }
+   },
    "earn": [
     {
      "world": 4,
@@ -411,6 +453,12 @@
    },
    "auto": true,
    "src": "rig22-d371143ad97f4ebfd279e917aa8ba7cbb6baff05bf2d87e3f38c87dbc579c2d698cbb0e0",
+   "people": {
+    "x_stargazer": {
+     "sex": "male",
+     "look": "left"
+    }
+   },
    "earn": [
     {
      "world": 6,
@@ -464,6 +512,12 @@
    },
    "auto": true,
    "src": "rig22-8321261206a815fde21eed5c6eec91408363765fd7ec2a19ff2540ae981f6af598cbb0e0",
+   "people": {
+    "x_throneregent": {
+     "sex": "female",
+     "look": "right"
+    }
+   },
    "earn": [
     {
      "world": 7,

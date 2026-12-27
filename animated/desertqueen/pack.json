@@ -1,5 +1,7 @@
 {
   "id": "desertqueen",
+  "sex": "female",
+  "look": "right",
   "name": {
     "en": "Desert Queen",
     "ar": "ملكة الصحراء",

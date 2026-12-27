@@ -1,5 +1,7 @@
 {
   "id": "seacaptain",
+  "sex": "male",
+  "look": "right",
   "name": {
     "en": "Sea Captain",
     "ar": "القبطان البحري",
