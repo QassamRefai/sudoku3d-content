@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 1,
+ "version": 2,
  "sets": [
   {
    "id": "s_mix",
@@ -299,14 +299,15 @@
     "levels",
     "messages",
     "play",
+    "players",
     "profile",
     "settings",
     "shop"
    ],
    "file": {
-    "path": "sets/g_ar-7d67470fe5.zip",
-    "size": 867312,
-    "sha256": "7d67470fe5fbde295f5b40bf696c0083c3ecf07c21d61db615011a22afa99f12"
+    "path": "sets/g_ar-6f3e0cea1e.zip",
+    "size": 930294,
+    "sha256": "6f3e0cea1ee6f1c9b1de0df64870f384a02c8c9b9d1b7b17871663de8cfb4c9e"
    }
   },
   {
@@ -327,14 +328,15 @@
     "levels",
     "messages",
     "play",
+    "players",
     "profile",
     "settings",
     "shop"
    ],
    "file": {
-    "path": "sets/g_en-4797863041.zip",
-    "size": 874412,
-    "sha256": "47978630415bd793e9045ff48c4e14cf8325cc295d882c66f15f7e07b8cea982"
+    "path": "sets/g_en-d9ac462ac4.zip",
+    "size": 938008,
+    "sha256": "d9ac462ac44d9e83b190bc70f769a0573ee9975b326a3cf98935073fc3247895"
    }
   }
  ]
