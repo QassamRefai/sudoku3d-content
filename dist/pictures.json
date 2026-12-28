@@ -1,0 +1,341 @@
+{
+ "format": 1,
+ "version": 1,
+ "sets": [
+  {
+   "id": "s_mix",
+   "kind": "set",
+   "name": {
+    "en": "Pictures"
+   },
+   "items": [
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m16",
+    "m17",
+    "m18",
+    "m19",
+    "m20",
+    "m21",
+    "m22",
+    "m23",
+    "m24",
+    "m25",
+    "m26",
+    "m27",
+    "m28",
+    "m29"
+   ],
+   "cover": {
+    "path": "sets/s_mix-6476f730c0.webp",
+    "size": 14916,
+    "sha256": "6476f730c0719e14f953cbd7608e96163731a7b012cf575bcb52f3a08168ad5b"
+   },
+   "file": {
+    "path": "sets/s_mix-9cc6f431f2.zip",
+    "size": 1344314,
+    "sha256": "9cc6f431f2e7f037b9976f21742e4835440d27572317b06273cdc6f0633dcd10"
+   }
+  },
+  {
+   "id": "s_wiseman",
+   "kind": "set",
+   "name": {
+    "en": "Wise Man"
+   },
+   "items": [
+    "wiseman_01",
+    "wiseman_02",
+    "wiseman_03",
+    "wiseman_04"
+   ],
+   "cover": {
+    "path": "sets/s_wiseman-f2485fec3e.webp",
+    "size": 22160,
+    "sha256": "f2485fec3eb30253a4a34b6a0a21ee9f383f72492d7e6ef72fa53a4d9af7467e"
+   },
+   "file": {
+    "path": "sets/s_wiseman-51853b482e.zip",
+    "size": 304230,
+    "sha256": "51853b482e3ad88631ddda1f2d02f82a63f79462da2767aea29bec098ac5a43d"
+   }
+  },
+  {
+   "id": "s_youngknight",
+   "kind": "set",
+   "name": {
+    "en": "Young Knight"
+   },
+   "items": [
+    "youngknight_01",
+    "youngknight_02",
+    "youngknight_03",
+    "youngknight_04",
+    "youngknight_05",
+    "youngknight_06",
+    "youngknight_07"
+   ],
+   "cover": {
+    "path": "sets/s_youngknight-9739780ba2.webp",
+    "size": 19538,
+    "sha256": "9739780ba2f2668fba03dcd5c33b1710296b8e21b36c71dc04747fa427325274"
+   },
+   "file": {
+    "path": "sets/s_youngknight-671221945e.zip",
+    "size": 464186,
+    "sha256": "671221945e837e884dca41e1bec836fb2f157535e9f27b5e0d4a92fa676be266"
+   }
+  },
+  {
+   "id": "s_littleadventurer",
+   "kind": "set",
+   "name": {
+    "en": "Little Adventurer"
+   },
+   "items": [
+    "littleadventurer_01",
+    "littleadventurer_02",
+    "littleadventurer_03",
+    "littleadventurer_04",
+    "littleadventurer_05",
+    "littleadventurer_06",
+    "littleadventurer_07",
+    "littleadventurer_08",
+    "littleadventurer_09",
+    "littleadventurer_10",
+    "littleadventurer_11",
+    "littleadventurer_12",
+    "littleadventurer_13",
+    "littleadventurer_14"
+   ],
+   "cover": {
+    "path": "sets/s_littleadventurer-1d85efebca.webp",
+    "size": 14038,
+    "sha256": "1d85efebca03ac0ae462b56573911dc64ea6bb615a4ff1040846020421b43a85"
+   },
+   "file": {
+    "path": "sets/s_littleadventurer-9236cabe23.zip",
+    "size": 703936,
+    "sha256": "9236cabe2319163e18aee463a31aa52a25237fa04b50d574b623ea8300cf2b93"
+   }
+  },
+  {
+   "id": "s_crystalwitch",
+   "kind": "set",
+   "name": {
+    "en": "Crystal Witch"
+   },
+   "items": [
+    "crystalwitch_01",
+    "crystalwitch_02",
+    "crystalwitch_03",
+    "crystalwitch_04",
+    "crystalwitch_05",
+    "crystalwitch_06",
+    "crystalwitch_07",
+    "crystalwitch_08",
+    "crystalwitch_09",
+    "crystalwitch_10",
+    "crystalwitch_11",
+    "crystalwitch_12"
+   ],
+   "cover": {
+    "path": "sets/s_crystalwitch-6d40d18121.webp",
+    "size": 24940,
+    "sha256": "6d40d18121985d68d91f98392cf01babebbc469a5e48d0367e4ac0e04e0c24bb"
+   },
+   "file": {
+    "path": "sets/s_crystalwitch-162a10426f.zip",
+    "size": 976862,
+    "sha256": "162a10426f7426a9f940c2dda915bc2241bf67312ac2d7b5cd9d7cffdb9ecdb5"
+   }
+  },
+  {
+   "id": "s_pirates",
+   "kind": "set",
+   "name": {
+    "en": "Pirate"
+   },
+   "items": [
+    "pirates_01",
+    "pirates_02",
+    "pirates_03",
+    "pirates_04",
+    "pirates_05",
+    "pirates_06",
+    "pirates_07",
+    "pirates_08",
+    "pirates_09",
+    "pirates_10",
+    "pirates_11",
+    "pirates_12"
+   ],
+   "cover": {
+    "path": "sets/s_pirates-bc8f3a2ddb.webp",
+    "size": 19176,
+    "sha256": "bc8f3a2ddb290bae6ed349594bf3f0b4d7f81546034f2000438b3395bb0e14dd"
+   },
+   "file": {
+    "path": "sets/s_pirates-6d762b70ba.zip",
+    "size": 783236,
+    "sha256": "6d762b70ba416c9c9e06fffe1356d070964675e3219bb116d300ad203b160118"
+   }
+  },
+  {
+   "id": "s_goldenflower",
+   "kind": "set",
+   "name": {
+    "en": "Golden Flower"
+   },
+   "items": [
+    "goldenflower_01",
+    "goldenflower_02",
+    "goldenflower_03",
+    "goldenflower_04",
+    "goldenflower_05",
+    "goldenflower_06",
+    "goldenflower_07",
+    "goldenflower_08",
+    "goldenflower_09",
+    "goldenflower_10",
+    "goldenflower_11",
+    "goldenflower_12"
+   ],
+   "cover": {
+    "path": "sets/s_goldenflower-ffba248cd1.webp",
+    "size": 17786,
+    "sha256": "ffba248cd123e003477513200c1125ed5649a0e12bb9d8ae77aeda85d0a58723"
+   },
+   "file": {
+    "path": "sets/s_goldenflower-2d4cc0da07.zip",
+    "size": 587032,
+    "sha256": "2d4cc0da075acf3302d217e8028b2aed576f2a147e23c6027ec08429be52ab38"
+   }
+  },
+  {
+   "id": "s_velvetrose",
+   "kind": "set",
+   "name": {
+    "en": "Velvet Rose"
+   },
+   "items": [
+    "velvetrose_01",
+    "velvetrose_02",
+    "velvetrose_03",
+    "velvetrose_04",
+    "velvetrose_05",
+    "velvetrose_06",
+    "velvetrose_07",
+    "velvetrose_08",
+    "velvetrose_09",
+    "velvetrose_10",
+    "velvetrose_11",
+    "velvetrose_12"
+   ],
+   "cover": {
+    "path": "sets/s_velvetrose-0744301c70.webp",
+    "size": 17802,
+    "sha256": "0744301c709ee96294fb99344790670f86e18f7e14dd130200d65fe969f48aea"
+   },
+   "file": {
+    "path": "sets/s_velvetrose-441b9fbc35.zip",
+    "size": 604614,
+    "sha256": "441b9fbc351077457b868f3106ffd506cc4978f8958303865b432bbb7e92f53d"
+   }
+  },
+  {
+   "id": "s_forestguardian",
+   "kind": "set",
+   "name": {
+    "en": "Forest Guardian"
+   },
+   "items": [
+    "forestguardian_01",
+    "forestguardian_02",
+    "forestguardian_03",
+    "forestguardian_04",
+    "forestguardian_05",
+    "forestguardian_06",
+    "forestguardian_07",
+    "forestguardian_08",
+    "forestguardian_09",
+    "forestguardian_10",
+    "forestguardian_11"
+   ],
+   "cover": {
+    "path": "sets/s_forestguardian-963d5e809c.webp",
+    "size": 23730,
+    "sha256": "963d5e809ce768f0c28d5d9aaa0e868ecad9fa5753c669a3a201e7cc65fd1b8e"
+   },
+   "file": {
+    "path": "sets/s_forestguardian-2e8ce98215.zip",
+    "size": 937444,
+    "sha256": "2e8ce98215fde5b5b9764b346e1e5e9e7f52cc1cde21fe0a189301888cb442b5"
+   }
+  },
+  {
+   "id": "g_ar",
+   "kind": "guide",
+   "name": {
+    "en": "Guide"
+   },
+   "items": [
+    "account",
+    "ach",
+    "cube",
+    "daily",
+    "game",
+    "heroes",
+    "home",
+    "killer",
+    "levels",
+    "messages",
+    "play",
+    "profile",
+    "settings",
+    "shop"
+   ],
+   "file": {
+    "path": "sets/g_ar-7d67470fe5.zip",
+    "size": 867312,
+    "sha256": "7d67470fe5fbde295f5b40bf696c0083c3ecf07c21d61db615011a22afa99f12"
+   }
+  },
+  {
+   "id": "g_en",
+   "kind": "guide",
+   "name": {
+    "en": "Guide"
+   },
+   "items": [
+    "account",
+    "ach",
+    "cube",
+    "daily",
+    "game",
+    "heroes",
+    "home",
+    "killer",
+    "levels",
+    "messages",
+    "play",
+    "profile",
+    "settings",
+    "shop"
+   ],
+   "file": {
+    "path": "sets/g_en-4797863041.zip",
+    "size": 874412,
+    "sha256": "47978630415bd793e9045ff48c4e14cf8325cc295d882c66f15f7e07b8cea982"
+   }
+  }
+ ]
+}
