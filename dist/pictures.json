@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 3,
+ "version": 4,
  "sets": [
   {
    "id": "s_mix",
@@ -340,6 +340,48 @@
    }
   },
   {
+   "id": "hero",
+   "kind": "hero",
+   "auto": false,
+   "name": {
+    "en": "The guide"
+   },
+   "items": [
+    "book",
+    "call",
+    "cheer",
+    "cup",
+    "far",
+    "half",
+    "hello",
+    "idea",
+    "lens",
+    "map",
+    "point",
+    "present",
+    "puzzled",
+    "salute",
+    "show",
+    "shrug",
+    "side",
+    "stand",
+    "star",
+    "think",
+    "thumbs",
+    "wow"
+   ],
+   "cover": {
+    "path": "sets/hero-d1b88d6381.webp",
+    "size": 11920,
+    "sha256": "d1b88d6381826e3fecec3d58074762140441106123b55c4f66030b765ef72432"
+   },
+   "file": {
+    "path": "sets/hero-c5603d58a3.zip",
+    "size": 1582692,
+    "sha256": "c5603d58a375d2a2617d9a5d690d4a0d6756c071dd1659acdf482da4c2d0e44d"
+   }
+  },
+  {
    "id": "g2_ar",
    "kind": "guide",
    "name": {
@@ -414,7 +456,7 @@
    }
   },
   {
-   "id": "hero",
+   "id": "hero2",
    "kind": "hero",
    "auto": false,
    "name": {
@@ -445,14 +487,14 @@
     "wow"
    ],
    "cover": {
-    "path": "sets/hero-d1b88d6381.webp",
+    "path": "sets/hero2-d1b88d6381.webp",
     "size": 11920,
     "sha256": "d1b88d6381826e3fecec3d58074762140441106123b55c4f66030b765ef72432"
    },
    "file": {
-    "path": "sets/hero-c5603d58a3.zip",
-    "size": 1582692,
-    "sha256": "c5603d58a375d2a2617d9a5d690d4a0d6756c071dd1659acdf482da4c2d0e44d"
+    "path": "sets/hero2-8cf4599694.zip",
+    "size": 1511218,
+    "sha256": "8cf45996948964fcc2a454839de174932a275ecc118277efcc61be227a46f767"
    }
   }
  ]
