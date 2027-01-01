@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 4,
+ "version": 5,
  "sets": [
   {
    "id": "s_mix",
@@ -382,6 +382,48 @@
    }
   },
   {
+   "id": "hero2",
+   "kind": "hero",
+   "auto": false,
+   "name": {
+    "en": "The guide"
+   },
+   "items": [
+    "book",
+    "call",
+    "cheer",
+    "cup",
+    "far",
+    "half",
+    "hello",
+    "idea",
+    "lens",
+    "map",
+    "point",
+    "present",
+    "puzzled",
+    "salute",
+    "show",
+    "shrug",
+    "side",
+    "stand",
+    "star",
+    "think",
+    "thumbs",
+    "wow"
+   ],
+   "cover": {
+    "path": "sets/hero2-d1b88d6381.webp",
+    "size": 11920,
+    "sha256": "d1b88d6381826e3fecec3d58074762140441106123b55c4f66030b765ef72432"
+   },
+   "file": {
+    "path": "sets/hero2-8cf4599694.zip",
+    "size": 1511218,
+    "sha256": "8cf45996948964fcc2a454839de174932a275ecc118277efcc61be227a46f767"
+   }
+  },
+  {
    "id": "g2_ar",
    "kind": "guide",
    "name": {
@@ -456,7 +498,7 @@
    }
   },
   {
-   "id": "hero2",
+   "id": "hero3",
    "kind": "hero",
    "auto": false,
    "name": {
@@ -468,11 +510,14 @@
     "cheer",
     "cup",
     "far",
+    "front",
     "half",
+    "half_left",
     "hello",
     "idea",
     "lens",
     "map",
+    "near",
     "point",
     "present",
     "puzzled",
@@ -480,6 +525,7 @@
     "show",
     "shrug",
     "side",
+    "side_left",
     "stand",
     "star",
     "think",
@@ -487,14 +533,14 @@
     "wow"
    ],
    "cover": {
-    "path": "sets/hero2-d1b88d6381.webp",
+    "path": "sets/hero3-d1b88d6381.webp",
     "size": 11920,
     "sha256": "d1b88d6381826e3fecec3d58074762140441106123b55c4f66030b765ef72432"
    },
    "file": {
-    "path": "sets/hero2-8cf4599694.zip",
-    "size": 1511218,
-    "sha256": "8cf45996948964fcc2a454839de174932a275ecc118277efcc61be227a46f767"
+    "path": "sets/hero3-4698d802ac.zip",
+    "size": 1871940,
+    "sha256": "4698d802ac8c01b9b5d40104fa3579d3e4942382d51cb52235368fa8e5ec73cd"
    }
   }
  ]
