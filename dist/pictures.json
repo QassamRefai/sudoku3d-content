@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 2,
+ "version": 3,
  "sets": [
   {
    "id": "s_mix",
@@ -337,6 +337,122 @@
     "path": "sets/g_en-d9ac462ac4.zip",
     "size": 938008,
     "sha256": "d9ac462ac44d9e83b190bc70f769a0573ee9975b326a3cf98935073fc3247895"
+   }
+  },
+  {
+   "id": "g2_ar",
+   "kind": "guide",
+   "name": {
+    "en": "Guide"
+   },
+   "items": [
+    "account",
+    "ach",
+    "cube",
+    "daily",
+    "dares",
+    "game",
+    "heroes",
+    "home",
+    "killer",
+    "levels",
+    "look",
+    "messages",
+    "more",
+    "play",
+    "player",
+    "players",
+    "popularity",
+    "profile",
+    "ranks",
+    "settings",
+    "settings1",
+    "settings2",
+    "shop"
+   ],
+   "file": {
+    "path": "sets/g2_ar-e35204a84b.zip",
+    "size": 1940298,
+    "sha256": "e35204a84bc27a598a0edca03aecba4103eeed070f8454ea1372a7cd7fff8407"
+   }
+  },
+  {
+   "id": "g2_en",
+   "kind": "guide",
+   "name": {
+    "en": "Guide"
+   },
+   "items": [
+    "account",
+    "ach",
+    "cube",
+    "daily",
+    "dares",
+    "game",
+    "heroes",
+    "home",
+    "killer",
+    "levels",
+    "look",
+    "messages",
+    "more",
+    "play",
+    "player",
+    "players",
+    "popularity",
+    "profile",
+    "ranks",
+    "settings",
+    "settings1",
+    "settings2",
+    "shop"
+   ],
+   "file": {
+    "path": "sets/g2_en-c1522c5aa7.zip",
+    "size": 1944622,
+    "sha256": "c1522c5aa77a3c2a761127aa83594c35ac8a1f9ae1031729209cf347e984d70a"
+   }
+  },
+  {
+   "id": "hero",
+   "kind": "hero",
+   "auto": false,
+   "name": {
+    "en": "The guide"
+   },
+   "items": [
+    "book",
+    "call",
+    "cheer",
+    "cup",
+    "far",
+    "half",
+    "hello",
+    "idea",
+    "lens",
+    "map",
+    "point",
+    "present",
+    "puzzled",
+    "salute",
+    "show",
+    "shrug",
+    "side",
+    "stand",
+    "star",
+    "think",
+    "thumbs",
+    "wow"
+   ],
+   "cover": {
+    "path": "sets/hero-d1b88d6381.webp",
+    "size": 11920,
+    "sha256": "d1b88d6381826e3fecec3d58074762140441106123b55c4f66030b765ef72432"
+   },
+   "file": {
+    "path": "sets/hero-c5603d58a3.zip",
+    "size": 1582692,
+    "sha256": "c5603d58a375d2a2617d9a5d690d4a0d6756c071dd1659acdf482da4c2d0e44d"
    }
   }
  ]
